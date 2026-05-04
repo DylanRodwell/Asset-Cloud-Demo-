@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Cloud — Building Intelligence Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-page:#f5f7fa;--bg-white:#fff;--bg-sidebar:#fff;--bg-hover:#f0f4f8;--bg-active:#eef4ff;--bg-input:#f5f7fa;
+  --border:#e2e8f0;--border-light:#edf2f7;
+  --text-primary:#1a202c;--text-secondary:#64748b;--text-tertiary:#94a3b8;--text-heading:#0f172a;
+  --blue:#3b82f6;--blue-light:#dbeafe;--blue-dark:#2563eb;--blue-bg:#eef4ff;
+  --green:#22c55e;--green-light:#dcfce7;--green-bg:#f0fdf4;
+  --orange:#f59e0b;--orange-light:#fef3c7;--orange-bg:#fffbeb;
+  --red:#ef4444;--red-light:#fee2e2;--red-bg:#fef2f2;
+  --purple:#8b5cf6;--purple-light:#ede9fe;
+  --teal:#14b8a6;
+  --font:'DM Sans',-apple-system,sans-serif;--mono:'JetBrains Mono',monospace;
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.04);--shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08);--shadow-lg:0 10px 30px rgba(0,0,0,0.1);
+  --sidebar-w:230px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg-page);color:var(--text-primary);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;font-family:var(--font)}input{font-family:var(--font)}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#f8fafc;transition:opacity 0.4s,transform 0.4s}
+#login-screen.hidden{opacity:0;pointer-events:none;transform:scale(1.01)}
+.login-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.06) 1px,transparent 1px);background-size:48px 48px}
+.login-card{position:relative;z-index:1;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px 36px;width:400px;max-width:90vw;box-shadow:var(--shadow-lg);text-align:center}
+.login-icon{width:56px;height:56px;border-radius:14px;background:var(--blue-light);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
+.login-icon i{font-size:24px;color:var(--blue)}
+.login-brand{font-size:24px;font-weight:700;letter-spacing:1.5px;color:var(--text-heading);margin-bottom:4px}
+.login-tagline{font-size:13px;color:var(--text-secondary);margin-bottom:32px}
+.login-form{text-align:left}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+.login-field input{width:100%;padding:11px 14px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:14px;outline:none;transition:border-color 0.2s}
+.login-field input:focus{border-color:var(--blue)}
+.login-btn{width:100%;padding:13px;margin-top:6px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;transition:background 0.2s,transform 0.1s}
+.login-btn:hover{background:var(--blue-dark)}.login-btn:active{transform:scale(0.98)}
+.login-hint{font-size:12px;color:var(--text-tertiary);margin-top:16px;text-align:center}
+
+/* APP */
+#app{display:none;height:100vh;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:1fr}
+#app.visible{display:grid}
+
+/* SIDEBAR */
+.sidebar{grid-column:1;grid-row:1;background:var(--bg-sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-brand{padding:20px 20px 20px;display:flex;align-items:center;gap:10px}
+.sidebar-brand-icon{width:36px;height:36px;border-radius:10px;background:var(--blue-light);display:flex;align-items:center;justify-content:center}
+.sidebar-brand-icon i{font-size:16px;color:var(--blue)}
+.sidebar-brand-text .brand-name{font-size:14px;font-weight:700;letter-spacing:0.8px;color:var(--text-heading)}
+.sidebar-brand-text .brand-sub{font-size:10px;font-weight:500;color:var(--text-tertiary);letter-spacing:0.5px;text-transform:uppercase}
+.nav-section{padding:0 10px;margin-bottom:4px}
+.nav-section-label{font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.8px;padding:12px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:1px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:13px;font-weight:500;transition:all 0.15s;cursor:pointer;position:relative}
+.nav-item:hover{color:var(--text-primary);background:var(--bg-hover)}
+.nav-item.active{color:var(--blue);background:var(--bg-active);font-weight:600}
+.nav-item i{width:18px;text-align:center;font-size:14px}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);margin-left:auto}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px}
+.sidebar-bottom{padding:8px 10px;margin-top:auto}
+.sidebar-settings{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.sidebar-settings:hover{color:var(--text-primary);background:var(--bg-hover)}
+.sidebar-settings.active{color:var(--blue);background:var(--bg-active);font-weight:600}
+.sidebar-settings i{width:18px;text-align:center;font-size:14px}
+.sidebar-status{margin:8px 12px 12px;padding:10px 12px;background:var(--green-bg);border:1px solid rgba(34,197,94,0.2);border-radius:var(--radius-sm);display:flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.status-text .status-label{font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.5px}
+.status-text .status-detail{font-size:11px;color:var(--text-tertiary)}
+
+/* MAIN */
+.main-content{grid-column:2;grid-row:1;overflow-y:auto;padding:28px 32px}
+.page-header{margin-bottom:24px}
+.page-title{font-size:22px;font-weight:700;color:var(--text-heading);letter-spacing:-0.3px}
+.page-subtitle{font-size:13px;color:var(--text-secondary);margin-top:2px}
+
+/* CARDS */
+.card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:600;color:var(--text-heading)}
+.card-subtitle{font-size:12px;color:var(--text-tertiary);margin-top:1px}
+.card-link{font-size:12px;color:var(--blue);font-weight:500;cursor:pointer}
+.card-link:hover{text-decoration:underline}
+
+/* GRIDS */
+.grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.grid-7030{display:grid;grid-template-columns:7fr 3fr;gap:14px;margin-bottom:20px}
+.full-width{margin-bottom:20px}
+
+/* STAT CARDS */
+.stat-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm)}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:12px}
+.stat-icon.blue{background:var(--blue-light);color:var(--blue)}.stat-icon.green{background:var(--green-light);color:var(--green)}
+.stat-icon.orange{background:var(--orange-light);color:var(--orange)}.stat-icon.purple{background:var(--purple-light);color:var(--purple)}
+.stat-icon.teal{background:#ccfbf1;color:var(--teal)}.stat-icon.red{background:var(--red-light);color:var(--red)}
+.stat-top{display:flex;align-items:flex-start;justify-content:space-between}
+.stat-trend{font-size:11px;font-weight:600;display:flex;align-items:center;gap:2px;padding:2px 6px;border-radius:6px}
+.stat-trend.up{color:var(--green);background:var(--green-bg)}.stat-trend.down{color:var(--red);background:var(--red-bg)}.stat-trend.neutral{color:var(--text-tertiary);background:var(--bg-hover)}
+.stat-value{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--text-heading);margin-bottom:2px}
+.stat-value .u{font-size:14px;font-weight:500;color:var(--text-secondary);margin-left:2px}
+.stat-label{font-size:12px;color:var(--text-secondary)}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%}.chart-wrap.h250{height:250px}.chart-wrap.h300{height:300px}.chart-wrap.h200{height:200px}
+
+/* ZONE CARDS */
+.zone-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);transition:all 0.15s;cursor:pointer}
+.zone-card:hover{border-color:var(--blue);box-shadow:var(--shadow-md)}
+.zone-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.zone-name{font-size:13px;font-weight:600;color:var(--text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
+.zone-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:0.3px}
+.zone-badge.active{background:var(--green-bg);color:var(--green)}.zone-badge.active::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
+.zone-badge.idle{background:var(--bg-hover);color:var(--text-tertiary)}.zone-badge.idle::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--text-tertiary)}
+.zone-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:12px}
+.zone-metric-label{font-size:11px;color:var(--text-tertiary);display:flex;align-items:center;gap:4px}
+.zone-metric-label i{font-size:11px}
+.zone-metric-value{font-size:14px;font-weight:600;color:var(--text-heading);font-family:var(--mono)}
+.zone-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border-light);font-size:12px;color:var(--text-secondary)}
+.zone-footer i{font-size:11px;margin-right:3px;color:var(--text-tertiary)}
+
+/* TABLES */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:10px 12px;font-size:11px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border-light);color:var(--text-secondary)}
+.data-table tr:hover td{background:var(--bg-hover)}.data-table .mono{font-family:var(--mono);font-size:12px}
+
+/* PROGRESS */
+.progress-bar{width:100%;height:8px;background:var(--bg-input);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width 0.5s}
+
+/* SAVINGS */
+.savings-row{display:flex;gap:24px;align-items:center}.savings-item{flex:1}
+.savings-item-label{font-size:13px;color:var(--text-secondary);margin-bottom:6px}
+.savings-item-bar{margin-bottom:4px}.savings-item-value{font-size:13px;font-weight:600}
+
+/* ALERTS */
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--border-light)}
+.alert-item:last-child{border-bottom:none}
+.alert-icon-wrap{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.alert-icon-wrap.critical{background:var(--red-light);color:var(--red)}.alert-icon-wrap.warning{background:var(--orange-light);color:var(--orange)}.alert-icon-wrap.info{background:var(--blue-light);color:var(--blue)}
+.alert-body{flex:1}.alert-msg{font-size:13px;color:var(--text-heading);font-weight:500;margin-bottom:2px}.alert-meta{font-size:11px;color:var(--text-tertiary)}
+.alert-ack-btn{padding:5px 12px;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-secondary);font-size:11px;font-weight:500;transition:all 0.15s;white-space:nowrap}
+.alert-ack-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.filter-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:7px 14px;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-secondary);font-size:12px;font-weight:500;transition:all 0.15s}
+.filter-btn:hover{border-color:var(--blue);color:var(--blue)}.filter-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* HVAC */
+.hvac-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);transition:all 0.15s}
+.hvac-card:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+.hvac-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hvac-zone-id{font-size:12px;font-weight:600;color:var(--text-heading)}
+.mode-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:0.3px}
+.mode-tag.heating{background:#fef3c7;color:#d97706}.mode-tag.cooling{background:var(--blue-light);color:var(--blue)}.mode-tag.ventilation{background:#e0e7ff;color:#6366f1}.mode-tag.off{background:var(--bg-hover);color:var(--text-tertiary)}
+.hvac-temp{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text-heading);margin-bottom:4px}
+.hvac-sub{font-size:12px;color:var(--text-secondary);margin-bottom:10px}
+.hvac-bar-label{font-size:11px;color:var(--text-tertiary);display:flex;justify-content:space-between;margin-top:4px}
+.frac-badge{font-size:9px;font-weight:700;padding:1px 6px;background:var(--green-bg);color:var(--green);border-radius:6px;text-transform:uppercase;letter-spacing:0.3px}
+.hvac-tenant{font-size:11px;color:var(--text-tertiary);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* SUMMARY BAR */
+.summary-bar{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.summary-pill{display:flex;align-items:center;gap:8px;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 18px;flex:1;min-width:140px;box-shadow:var(--shadow-sm)}
+.summary-pill i{font-size:18px}.summary-pill .pill-count{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--text-heading)}.summary-pill .pill-label{font-size:11px;color:var(--text-secondary)}
+
+/* SETTINGS */
+.settings-tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.settings-tab{padding:10px 18px;font-size:13px;font-weight:500;color:var(--text-secondary);border-bottom:2px solid transparent;cursor:pointer;transition:all 0.15s}
+.settings-tab:hover{color:var(--text-primary)}.settings-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-light);font-size:13px}
+.detail-row:last-child{border-bottom:none}.detail-label{color:var(--text-secondary)}.detail-value{font-weight:600;font-family:var(--mono);font-size:13px;color:var(--text-heading)}
+.integration-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)}
+.int-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.int-dot.on{background:var(--green);box-shadow:0 0 6px rgba(34,197,94,0.4)}
+.int-name{font-size:13px;font-weight:600;color:var(--text-heading)}.int-detail{font-size:11px;color:var(--text-tertiary)}
+
+/* LEASE STATUS BADGES */
+.lease-status{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:0.3px}
+.lease-status.active-lease{background:var(--green-bg);color:var(--green)}
+.lease-status.expiring{background:var(--orange-bg);color:var(--orange)}
+.lease-status.critical-lease{background:var(--red-bg);color:var(--red)}
+.lease-status.under-review{background:var(--blue-bg);color:var(--blue)}
+
+/* KPI ROW */
+.kpi-highlight{background:linear-gradient(135deg,var(--blue-bg),#f0fdf4);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.kpi-highlight .kpi-main{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--text-heading)}
+.kpi-highlight .kpi-label{font-size:14px;color:var(--text-secondary)}
+.kpi-highlight .kpi-sub{font-size:12px;color:var(--green);font-weight:600}
+
+/* EPC */
+.epc-bar{display:flex;gap:0;margin:12px 0}
+.epc-segment{height:32px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.5px}
+.epc-segment:first-child{border-radius:6px 0 0 6px}.epc-segment:last-child{border-radius:0 6px 6px 0}
+.epc-arrow{display:inline-block;margin-left:4px}
+
+/* ARCH DIAGRAM */
+.arch{position:relative;width:100%;font-size:12px}
+.arch-layer{margin-bottom:0;padding:18px 16px 14px;border:1px solid var(--border);border-radius:var(--radius);position:relative}
+.arch-layer-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.arch-layer-label i{font-size:12px}
+.arch-nodes{display:flex;flex-wrap:wrap;gap:8px}
+.arch-node{background:var(--bg-white);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:11px;display:flex;align-items:center;gap:6px;transition:all 0.15s;cursor:default;line-height:1.3}
+.arch-node:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+.arch-node i{font-size:12px;width:14px;text-align:center;flex-shrink:0}
+.arch-node .node-label{font-weight:600;color:var(--text-heading)}
+.arch-node .node-detail{font-size:10px;color:var(--text-tertiary)}
+.arch-node.highlight{border-color:var(--blue);background:var(--blue-bg)}
+.arch-connector{display:flex;align-items:center;justify-content:center;padding:4px 0;color:var(--text-tertiary)}
+.arch-connector i{font-size:14px}
+.arch-connector-label{font-size:9px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.5px;background:var(--bg-page);padding:0 8px}
+.layer-external{background:#fefce8;border-color:#fde68a}
+.layer-field{background:#f0fdf4;border-color:#bbf7d0}
+.layer-network{background:#eef4ff;border-color:#bfdbfe}
+.layer-edge{background:#fdf4ff;border-color:#e9d5ff}
+.layer-platform{background:var(--bg-white);border-color:var(--blue);border-width:2px}
+.layer-output{background:#fefce8;border-color:#fde68a}
+.arch-sub{font-size:10px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.4px;margin:8px 0 6px;padding-left:2px}
+.arch-pipe{height:24px;display:flex;align-items:center;justify-content:center;position:relative}
+.arch-pipe::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--border),var(--blue),var(--border));opacity:0.5}
+.arch-pipe-label{position:relative;z-index:1;font-size:9px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.8px;background:var(--bg-page);padding:0 10px}
+
+/* FLOOR PLAN */
+.fp-tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.fp-tab{padding:10px 20px;font-size:13px;font-weight:500;color:var(--text-secondary);border-bottom:2px solid transparent;cursor:pointer;transition:all 0.15s}
+.fp-tab:hover{color:var(--text-primary)}.fp-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.fp-container{position:relative;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;overflow:hidden}
+.fp-floor-select{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.fp-floor-btn{padding:6px 14px;font-size:11px;font-weight:600;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-white);color:var(--text-secondary);cursor:pointer;transition:all 0.15s}
+.fp-floor-btn:hover{border-color:var(--blue);color:var(--blue)}.fp-floor-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.fp-plan{position:relative;width:100%;aspect-ratio:1.6/1;background:#fafbfc;border:1px solid var(--border-light);border-radius:8px;overflow:hidden}
+.fp-room{position:absolute;border:1.5px solid rgba(100,116,139,0.3);border-radius:4px;transition:all 0.3s;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.fp-room:hover{border-color:var(--blue);z-index:5;box-shadow:0 0 0 2px rgba(59,130,246,0.2)}
+.fp-room-label{font-size:9px;font-weight:700;color:rgba(0,0,0,0.55);text-transform:uppercase;letter-spacing:0.3px;z-index:1;pointer-events:none;line-height:1.2}
+.fp-room-val{font-family:var(--mono);font-size:11px;font-weight:700;color:rgba(0,0,0,0.7);z-index:1;pointer-events:none}
+.fp-room-sub{font-size:8px;color:rgba(0,0,0,0.45);z-index:1;pointer-events:none}
+.fp-legend{display:flex;align-items:center;gap:16px;margin-top:14px;font-size:11px;color:var(--text-secondary)}
+.fp-legend-bar{width:200px;height:10px;border-radius:5px;flex-shrink:0}
+.fp-tooltip{position:fixed;z-index:1000;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;box-shadow:var(--shadow-lg);pointer-events:none;font-size:12px;display:none;max-width:220px}
+.fp-tooltip.visible{display:block}
+.fp-tooltip-title{font-weight:700;color:var(--text-heading);margin-bottom:4px}
+.fp-tooltip-row{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.fp-tooltip-row .tl{color:var(--text-secondary)}.fp-tooltip-row .tv{font-weight:600;font-family:var(--mono);font-size:11px}
+.fp-walls{position:absolute;inset:0;pointer-events:none;z-index:2}
+
+/* NODE MAP */
+.nm-wrap{display:grid;grid-template-columns:1fr 320px;gap:16px;min-height:calc(100vh - 140px)}
+.nm-canvas{position:relative;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.nm-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.nm-svg line{stroke-width:1.5;opacity:0.25;transition:opacity 0.3s,stroke-width 0.3s}
+.nm-svg line.active{opacity:0.8;stroke-width:2.5}
+.nm-svg line.dim{opacity:0.06}
+.nm-node{position:absolute;background:var(--bg-white);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:10px;cursor:pointer;z-index:1;transition:all 0.3s;display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:var(--shadow-sm);max-width:170px}
+.nm-node:hover{border-color:var(--blue);box-shadow:var(--shadow-md);z-index:5;transform:scale(1.06)}
+.nm-node.selected{border-color:var(--blue);background:var(--blue-bg);box-shadow:0 0 0 3px rgba(59,130,246,0.15),var(--shadow-md);z-index:10;transform:scale(1.1)}
+.nm-node.connected{border-color:var(--blue);opacity:1}
+.nm-node.dim{opacity:0.18;transform:scale(0.95)}
+.nm-node i{font-size:11px;width:14px;text-align:center;flex-shrink:0}
+.nm-node .nm-n{font-weight:600;color:var(--text-heading);overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.nm-detail{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius);padding:0;overflow-y:auto;display:flex;flex-direction:column}
+.nm-detail-header{padding:20px 18px 14px;border-bottom:1px solid var(--border-light)}
+.nm-detail-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.nm-detail-title{font-size:16px;font-weight:700;color:var(--text-heading);margin-bottom:2px}
+.nm-detail-sub{font-size:11px;color:var(--text-tertiary)}
+.nm-detail-section{padding:12px 18px;border-bottom:1px solid var(--border-light)}
+.nm-detail-section:last-child{border-bottom:none}
+.nm-detail-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-tertiary);margin-bottom:8px}
+.nm-detail-row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px}
+.nm-detail-row .dl{color:var(--text-secondary)}.nm-detail-row .dv{font-weight:600;font-family:var(--mono);font-size:11px;color:var(--text-heading)}
+.nm-conn-item{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:3px;border-radius:6px;cursor:pointer;transition:all 0.15s;font-size:11px}
+.nm-conn-item:hover{background:var(--bg-active);color:var(--blue)}
+.nm-conn-item i{width:14px;text-align:center;font-size:11px;color:var(--text-tertiary)}
+.nm-conn-item .nm-ci-name{font-weight:500;color:var(--text-heading);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm-conn-item .nm-ci-arrow{color:var(--blue);font-size:10px;flex-shrink:0}
+.nm-breadcrumb{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-tertiary);margin-bottom:14px;flex-wrap:wrap}
+.nm-breadcrumb span{cursor:pointer;color:var(--blue);font-weight:500}.nm-breadcrumb span:hover{text-decoration:underline}
+.nm-layer-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.nm-legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-secondary)}
+.nm-legend-dot{width:10px;height:10px;border-radius:3px}
+@media(max-width:1100px){.nm-wrap{grid-template-columns:1fr;}.nm-canvas{min-height:500px}}
+
+/* PAGE ANIM */
+.page-content{animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1200px){.grid-6{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){:root{--sidebar-w:0px}.sidebar{display:none}.grid-4,.grid-3,.grid-2,.grid-7030{grid-template-columns:1fr}.main-content{padding:16px}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-grid-bg"></div>
+  <div class="login-card">
+    <div class="login-icon"><i class="fa-solid fa-cloud"></i></div>
+    <div class="login-brand">ASSET CLOUD</div>
+    <div class="login-tagline">Building Intelligence Platform</div>
+    <div class="login-form">
+      <div class="login-field"><label>Email</label><input type="email" value="admin@assetcloud.io" id="login-email"></div>
+      <div class="login-field"><label>Password</label><input type="password" value="••••••••" id="login-pass"></div>
+      <button class="login-btn" onclick="doLogin()">ACCESS SYSTEM</button>
+    </div>
+    <div class="login-hint">Demo credentials pre-filled — click to enter</div>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon"><i class="fa-solid fa-cloud"></i></div>
+      <div class="sidebar-brand-text"><div class="brand-name">ASSET CLOUD</div><div class="brand-sub">Building Intelligence</div></div>
+    </div>
+    <div id="sidebar-nav"></div>
+    <div class="sidebar-bottom">
+      <div class="sidebar-settings" id="nav-settings" onclick="navigate('settings')"><i class="fa-solid fa-gear"></i> Settings</div>
+      <div class="sidebar-status"><div class="status-dot"></div><div class="status-text"><div class="status-label">System Online</div><div class="status-detail">All subsystems operational</div></div></div>
+    </div>
+  </aside>
+  <main class="main-content" id="main-content"></main>
+</div>
+
+<script>
+/* ================================================================
+   ASSET CLOUD — BUILDING INTELLIGENCE PLATFORM
+   ================================================================ */
+
+const NAV = [
+  {section:'Building',items:[
+    {id:'dashboard',icon:'fa-chart-pie',label:'Overview'},
+    {id:'zones',icon:'fa-layer-group',label:'Zones'},
+    {id:'hvac',icon:'fa-temperature-half',label:'HVAC'},
+    {id:'energy',icon:'fa-bolt',label:'Energy'},
+    {id:'occupancy',icon:'fa-users',label:'Occupancy'},
+    {id:'lighting',icon:'fa-lightbulb',label:'Lighting'},
+    {id:'water',icon:'fa-droplet',label:'Water Use'},
+    {id:'financials',icon:'fa-sterling-sign',label:'Total Costs'},
+    {id:'compliance',icon:'fa-shield-halved',label:'Compliance'},
+  ]},
+  {section:'System',items:[
+    {id:'nodemap',icon:'fa-diagram-project',label:'Map'},
+    {id:'alerts',icon:'fa-bell',label:'Alerts',badge:true},
+  ]},
+];
+
+const TENANTS=[
+  {name:'Ashfield Partners LLP',sector:'Legal',sqft:4200,rentPsf:62,leaseStart:'2019-03-01',leaseEnd:'2029-02-28',breakDate:'2026-09-01',rentReview:'2026-03-01',status:'active-lease'},
+  {name:'Breverton Capital',sector:'Finance',sqft:3800,rentPsf:68,leaseStart:'2021-06-01',leaseEnd:'2031-05-31',breakDate:null,rentReview:'2026-06-01',status:'active-lease'},
+  {name:'Clarke & Wallace Solicitors',sector:'Legal',sqft:3200,rentPsf:58,leaseStart:'2018-01-15',leaseEnd:'2028-01-14',breakDate:'2026-07-14',rentReview:null,status:'expiring'},
+  {name:'Dalton Advisory Group',sector:'Consulting',sqft:2800,rentPsf:55,leaseStart:'2022-09-01',leaseEnd:'2032-08-31',breakDate:null,rentReview:'2027-09-01',status:'active-lease'},
+  {name:'Ember Technologies',sector:'Technology',sqft:5600,rentPsf:65,leaseStart:'2023-01-01',leaseEnd:'2033-12-31',breakDate:'2028-01-01',rentReview:'2028-01-01',status:'active-lease'},
+  {name:'Fenchurch Investments',sector:'Finance',sqft:4100,rentPsf:70,leaseStart:'2020-04-01',leaseEnd:'2030-03-31',breakDate:null,rentReview:'2025-04-01',status:'under-review'},
+  {name:'Graystone Consulting',sector:'Consulting',sqft:3500,rentPsf:52,leaseStart:'2017-11-01',leaseEnd:'2027-10-31',breakDate:null,rentReview:null,status:'expiring'},
+  {name:'Hartley & Sims',sector:'Accounting',sqft:2600,rentPsf:54,leaseStart:'2024-01-01',leaseEnd:'2034-12-31',breakDate:'2029-01-01',rentReview:'2029-01-01',status:'active-lease'},
+  {name:'Ironside Legal',sector:'Legal',sqft:3900,rentPsf:60,leaseStart:'2020-07-01',leaseEnd:'2030-06-30',breakDate:'2027-07-01',rentReview:'2025-07-01',status:'under-review'},
+  {name:'Juniper Health',sector:'Healthcare',sqft:2200,rentPsf:48,leaseStart:'2023-04-01',leaseEnd:'2028-03-31',breakDate:null,rentReview:null,status:'active-lease'},
+  {name:'Kelvin Analytics',sector:'Technology',sqft:4800,rentPsf:64,leaseStart:'2022-02-01',leaseEnd:'2032-01-31',breakDate:'2027-02-01',rentReview:'2027-02-01',status:'active-lease'},
+  {name:'Langford Property Group',sector:'Property',sqft:3100,rentPsf:56,leaseStart:'2021-10-01',leaseEnd:'2026-09-30',breakDate:null,rentReview:null,status:'critical-lease'},
+];
+
+const FLOOR_NAMES=['Ground Floor','1st Floor','2nd Floor','3rd Floor','4th Floor','5th Floor','6th Floor','Basement'];
+
+function generateZones(){
+  const zones=[];let tIdx=0;
+  const descs=[['Reception & Lobby','Open Plan Office'],['Open Plan East','Open Plan West'],['Meeting Wing','Executive Suite'],['Server Room','Tech Hub'],['Open Plan North','Open Plan South'],['Breakout Area','Collaboration Space'],['Trading Floor','Back Office'],['Storage','Plant Room']];
+  for(let f=0;f<8;f++){for(let q=0;q<2;q++){
+    const isOcc=Math.random()>0.45;
+    const mode=f<5?(Math.random()>0.3?'Heating':'Cooling'):(Math.random()>0.5?'Cooling':'Ventilation');
+    const sp=f===3?18:22;const cT=isOcc?sp+(Math.random()*2-0.5):sp-3+Math.random()*2;
+    const maxC=f===3?5:(f===7?0:15+Math.floor(Math.random()*50));
+    const occ=isOcc?Math.floor(Math.random()*maxC*0.7)+1:0;
+    const lPct=isOcc?(40+Math.floor(Math.random()*60)):0;
+    const kw=isOcc?(1+Math.random()*9).toFixed(1):(0.1+Math.random()*0.4).toFixed(1);
+    zones.push({id:`Z-${f}-${q}`,floor:f,floorName:FLOOR_NAMES[f],name:`${FLOOR_NAMES[f]} — ${descs[f][q]}`,shortName:descs[f][q],tenant:TENANTS[tIdx%TENANTS.length].name,areaSqft:2000+Math.floor(Math.random()*2000),status:isOcc?'occupied':'unoccupied',occupants:occ,maxCapacity:maxC,hvac:{mode:isOcc?mode:'Off',setpoint:sp,currentTemp:Math.round(cT*10)/10,power:isOcc?(30+Math.floor(Math.random()*50)):0,state:isOcc?'fractional':'off'},lighting:{level:lPct,state:lPct>60?'full':lPct>20?'dimmed':lPct>0?'minimal':'off',colorTemp:4000},power:{currentKw:+kw,baselineKw:+(5+Math.random()*6).toFixed(1)}});
+    tIdx++;
+  }}return zones;
+}
+
+function genH(base,v,n=24){const d=[];for(let i=0;i<n;i++){const f=(i>=8&&i<=18)?1:(i>=7&&i<=19?0.6:0.15);d.push(Math.round((base*f+(Math.random()-0.5)*v)*10)/10)}return d}
+
+const S={
+  zones:generateZones(),selectedFloor:0,selectedZone:null,alertFilter:'all',settingsTab:'building',
+  energy:{electricity:{current:47,todayKwh:881,baselineKwh:1140,rate:0.34},gas:{current:18,todayKwh:363,baselineKwh:580,rate:0.065},water:{todayL:109,baselineL:140},carbon:{todayKg:142,baselineKg:228},hourlyElec:genH(52,12),hourlyGas:genH(20,8),hourlyWater:genH(6,3)},
+  occupancy:{current:0,capacity:480,peakToday:{time:'11:15',count:289},avgDaily:231,hourly:[]},
+  alerts:[
+    {id:'ALT-047',ts:'09:12',date:'31 Mar',severity:'critical',system:'HVAC',zone:'Z-3-0',msg:'Compressor fault — Server Room AHU offline',ack:false},
+    {id:'ALT-046',ts:'08:45',date:'31 Mar',severity:'warning',system:'HVAC',zone:'Z-2-1',msg:'Supply air temperature deviation >2°C from setpoint',ack:false},
+    {id:'ALT-045',ts:'08:30',date:'31 Mar',severity:'warning',system:'Energy',zone:'—',msg:'Electricity demand approaching peak threshold (92%)',ack:false},
+    {id:'ALT-044',ts:'07:55',date:'31 Mar',severity:'info',system:'Occupancy',zone:'Z-1-0',msg:'Early entry detected — zone activated ahead of schedule',ack:true},
+    {id:'ALT-043',ts:'07:20',date:'31 Mar',severity:'info',system:'Lighting',zone:'Z-0-1',msg:'Daylight harvesting activated — lighting reduced to 15%',ack:true},
+    {id:'ALT-042',ts:'06:00',date:'31 Mar',severity:'info',system:'HVAC',zone:'—',msg:'Morning pre-conditioning started for occupied zones',ack:true},
+    {id:'ALT-041',ts:'22:15',date:'30 Mar',severity:'warning',system:'Security',zone:'Z-6-0',msg:'After-hours access — zone lighting activated',ack:true},
+    {id:'ALT-040',ts:'18:30',date:'30 Mar',severity:'info',system:'Energy',zone:'—',msg:'End-of-day shutdown — all unoccupied zones dormant',ack:true},
+  ],
+};
+S.occupancy.hourly=Array.from({length:24},(_,i)=>{const f=(i>=8&&i<=18)?1:(i>=7&&i<=19?0.5:0.02);return Math.round(S.occupancy.capacity*f*(0.5+Math.random()*0.4))});
+
+function computeDerived(){S.occupancy.current=S.zones.reduce((s,z)=>s+z.occupants,0)}
+computeDerived();
+
+// Charts
+const charts={};function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+const HOURS=Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}:00`);
+function co(extra={}){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{color:'#64748b',font:{family:"'DM Sans'",size:11,weight:'500'},usePointStyle:true,pointStyleWidth:8,padding:16}},...(extra.plugins||{})},scales:{x:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(226,232,240,0.6)',drawBorder:false,borderDash:[4,4]},border:{display:false}},y:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(226,232,240,0.6)',drawBorder:false,borderDash:[4,4]},border:{display:false}}}}}
+
+// Router
+function navigate(page){window.location.hash=page}
+function renderNav(){
+  const sn=document.getElementById('sidebar-nav');
+  const active=(window.location.hash||'#dashboard').slice(1);
+  const unack=S.alerts.filter(a=>!a.ack).length;
+  let html='';
+  NAV.forEach(sec=>{
+    html+=`<div class="nav-section"><div class="nav-section-label">${sec.section}</div>`;
+    sec.items.forEach(n=>{
+      const isA=active===n.id;
+      const badge=n.badge&&unack>0?`<span class="nav-badge">${unack}</span>`:'';
+      const dot=isA&&!n.badge?'<span class="nav-dot"></span>':'';
+      html+=`<div class="nav-item ${isA?'active':''}" onclick="navigate('${n.id}')"><i class="fa-solid ${n.icon}"></i>${n.label}${badge}${dot}</div>`;
+    });
+    html+='</div>';
+  });
+  sn.innerHTML=html;
+  const ss=document.getElementById('nav-settings');
+  if(ss)ss.className='sidebar-settings'+(active==='settings'?' active':'');
+}
+function route(){
+  const page=(window.location.hash||'#dashboard').slice(1);renderNav();
+  const mc=document.getElementById('main-content');mc.scrollTop=0;
+  const R={dashboard:renderDashboard,zones:renderZones,energy:renderEnergy,occupancy:renderOccupancy,hvac:renderHVAC,lighting:renderLighting,alerts:renderAlerts,settings:renderSettings,financials:renderFinancials,water:renderWater,compliance:renderCompliance,nodemap:renderNodeMap};
+  (R[page]||renderDashboard)(mc);
+}
+window.addEventListener('hashchange',route);
+
+function doLogin(){document.getElementById('login-screen').classList.add('hidden');document.getElementById('app').classList.add('visible');window.location.hash='dashboard';route();startSim()}
+function doLogout(){document.getElementById('login-screen').classList.remove('hidden');document.getElementById('app').classList.remove('visible');window.location.hash=''}
+function pct(a,b){return((1-a/b)*100).toFixed(0)}
+function gbp(v){return '£'+Math.round(v).toLocaleString('en-GB')}
+
+// ===== DASHBOARD =====
+function renderDashboard(mc){
+  computeDerived();const o=S.occupancy,e=S.energy;
+  const activeZ=S.zones.filter(z=>z.status==='occupied').length;
+  const avgTemp=S.zones.filter(z=>z.status==='occupied').reduce((s,z)=>s+z.hvac.currentTemp,0)/Math.max(activeZ,1);
+  const savePct=pct(e.electricity.todayKwh,e.electricity.baselineKwh);
+  const co2=S.energy.carbon.baselineKg-S.energy.carbon.todayKg;
+  const totalRent=TENANTS.reduce((s,t)=>s+t.sqft*t.rentPsf,0);
+  const now=new Date();const ds=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  mc.innerHTML=`<div class="page-content">
+    <div class="page-header"><div class="page-title">System Overview</div><div class="page-subtitle">Real-time building performance — ${ds}</div></div>
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-bolt"></i></div><div class="stat-trend down">↘ 12%</div></div><div class="stat-value">${e.electricity.todayKwh}<span class="u">kWh</span></div><div class="stat-label">Energy Today</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-leaf"></i></div><div class="stat-trend up">↗ 5pp</div></div><div class="stat-value">${savePct}<span class="u">%</span></div><div class="stat-label">Active Savings</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-users"></i></div><div class="stat-trend neutral">↗ 3%</div></div><div class="stat-value">${o.current}</div><div class="stat-label">Current Occupants</div></div>
+    </div>
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon teal"><i class="fa-solid fa-layer-group"></i></div><div class="stat-trend neutral">— 0%</div></div><div class="stat-value">${activeZ}<span class="u">/16</span></div><div class="stat-label">Active Zones</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-temperature-half"></i></div><div class="stat-trend up">↘ 0.2°C</div></div><div class="stat-value">${avgTemp.toFixed(1)}<span class="u">°C</span></div><div class="stat-label">Avg Temperature</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-cloud"></i></div><div class="stat-trend up">↗ 8%</div></div><div class="stat-value">${co2}<span class="u">kg</span></div><div class="stat-label">CO₂ Saved Today</div></div>
+    </div>
+    <div class="card full-width"><div class="card-header"><div><div class="card-title">Energy Consumption</div><div class="card-subtitle">24-hour profile — kWh</div></div></div><div class="chart-wrap h250"><canvas id="ch-dash-energy"></canvas></div></div>
+    <div class="card full-width"><div class="card-header"><div><div class="card-title">Occupancy Profile</div><div class="card-subtitle">24-hour building occupancy vs capacity</div></div></div><div class="chart-wrap h200"><canvas id="ch-dash-occ"></canvas></div></div>
+    <div class="card full-width"><div class="card-header"><div class="card-title">Savings Summary</div></div>
+      <div class="savings-row">
+        <div class="savings-item"><div class="savings-item-label">Fractional Zone Savings</div><div class="savings-item-bar"><div class="progress-bar"><div class="progress-fill" style="width:${savePct}%;background:var(--green)"></div></div></div><div class="savings-item-value" style="color:var(--green)">${savePct}% below baseline</div></div>
+        <div class="savings-item"><div class="savings-item-label">vs. Traditional HVAC</div><div class="savings-item-bar"><div class="progress-bar"><div class="progress-fill" style="width:37%;background:var(--blue)"></div></div></div><div class="savings-item-value" style="color:var(--blue)">37% more efficient</div></div>
+      </div>
+    </div>
+  </div>`;
+  destroyChart('dash-energy');
+  charts['dash-energy']=new Chart(document.getElementById('ch-dash-energy'),{type:'line',data:{labels:HOURS,datasets:[{label:'Electricity',data:e.hourlyElec,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},{label:'Gas',data:e.hourlyGas,borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.06)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},{label:'Water',data:e.hourlyWater,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.04)',fill:true,tension:0.4,pointRadius:0,borderWidth:2}]},options:co()});
+  destroyChart('dash-occ');
+  charts['dash-occ']=new Chart(document.getElementById('ch-dash-occ'),{type:'bar',data:{labels:HOURS.filter((_,i)=>i%2===1),datasets:[{label:'Occupants',data:o.hourly.filter((_,i)=>i%2===1),backgroundColor:'rgba(59,130,246,0.55)',borderRadius:3,barPercentage:0.7}]},options:{...co(),plugins:{legend:{display:false}}}});
+}
+
+// ===== ZONES =====
+function renderZones(mc){
+  const aZ=S.zones.filter(z=>z.status==='occupied').length;
+  mc.innerHTML=`<div class="page-content"><div class="page-header"><div class="page-title">Zone Management</div><div class="page-subtitle">${aZ} of ${S.zones.length} zones active — fractional systems engaged</div></div>
+    <div class="grid-2">${S.zones.map(z=>{const isA=z.status==='occupied';return `<div class="zone-card"><div class="zone-header"><div class="zone-name">${z.floorName} — ${z.shortName}</div><div class="zone-badge ${isA?'active':'idle'}">${isA?'Active':'Idle'}</div></div><div class="zone-metrics"><div><div class="zone-metric-label"><i class="fa-solid fa-temperature-half"></i> Temp</div><div class="zone-metric-value">${z.hvac.currentTemp.toFixed(1)}°C</div></div><div><div class="zone-metric-label"><i class="fa-solid fa-fan"></i> HVAC</div><div class="zone-metric-value">${z.hvac.mode}</div></div><div><div class="zone-metric-label"><i class="fa-solid fa-users"></i> Occupancy</div><div class="zone-metric-value">${z.occupants}/${z.maxCapacity}</div></div><div><div class="zone-metric-label"><i class="fa-solid fa-lightbulb"></i> Lights</div><div class="zone-metric-value">${z.lighting.level}%</div></div></div><div class="zone-footer"><span><i class="fa-solid fa-bolt"></i>${z.power.currentKw} kW</span><span>Target: ${z.hvac.setpoint}°C</span></div></div>`}).join('')}</div></div>`;
+}
+
+// ===== FLOOR PLAN (shared) =====
+let fpFloor=1; // 1-indexed floor for display
+let energyTab='data';
+let hvacTab='data';
+
+// Rooms for a typical 18,000 sqft floor — positions as % of container
+const FLOOR_ROOMS=[
+  // Large open plan areas
+  {id:'open-east',name:'Open Plan East',type:'desk',x:2,y:2,w:38,h:42,sqft:3200,desks:32},
+  {id:'open-west',name:'Open Plan West',type:'desk',x:42,y:2,w:38,h:42,sqft:3400,desks:34},
+  // Offices along right edge
+  {id:'office-1',name:'Office 1',type:'office',x:82,y:2,w:16,h:18,sqft:650,desks:2},
+  {id:'office-2',name:'Office 2',type:'office',x:82,y:22,w:16,h:18,sqft:650,desks:2},
+  {id:'office-3',name:'Office 3',type:'office',x:82,y:42,w:16,h:18,sqft:650,desks:2},
+  {id:'office-4',name:'Office 4',type:'office',x:82,y:62,w:16,h:18,sqft:650,desks:2},
+  // Meeting rooms
+  {id:'meeting-1',name:'Meeting Room A',type:'office',x:2,y:46,w:18,h:22,sqft:900,desks:12},
+  {id:'meeting-2',name:'Meeting Room B',type:'office',x:22,y:46,w:14,h:22,sqft:680,desks:8},
+  {id:'meeting-3',name:'Meeting Room C',type:'office',x:2,y:70,w:14,h:14,sqft:500,desks:6},
+  // Kitchen / breakout
+  {id:'kitchen',name:'Kitchen & Breakout',type:'kitchen',x:38,y:46,w:22,h:22,sqft:1800,desks:0},
+  // Corridor
+  {id:'corridor',name:'Main Corridor',type:'common',x:2,y:86,w:96,h:12,sqft:1800,desks:0},
+  // Bathrooms
+  {id:'wc-m',name:'WC (Male)',type:'bathroom',x:62,y:46,w:9,h:22,sqft:400,desks:0},
+  {id:'wc-f',name:'WC (Female)',type:'bathroom',x:73,y:46,w:9,h:22,sqft:400,desks:0},
+  // Server / comms
+  {id:'comms',name:'Comms Room',type:'common',x:62,y:70,w:18,h:14,sqft:550,desks:0},
+  // Reception / lobby
+  {id:'reception',name:'Reception',type:'common',x:18,y:70,w:20,h:14,sqft:700,desks:0},
+  // Print / store
+  {id:'store',name:'Print & Store',type:'common',x:40,y:70,w:20,h:14,sqft:600,desks:0},
+];
+
+function getRoomColor(value, mode){
+  // value 0..1  — mode: 'energy' (green→red), 'hvac' (blue→red)
+  if(mode==='energy'){
+    if(value<0.2) return 'rgba(34,197,94,0.18)';
+    if(value<0.4) return 'rgba(34,197,94,0.35)';
+    if(value<0.6) return 'rgba(245,158,11,0.35)';
+    if(value<0.8) return 'rgba(245,158,11,0.55)';
+    return 'rgba(239,68,68,0.50)';
+  } else {
+    // HVAC: cool blue → warm red
+    if(value<0.15) return 'rgba(59,130,246,0.15)';  // very cool
+    if(value<0.35) return 'rgba(59,130,246,0.35)';
+    if(value<0.50) return 'rgba(34,197,94,0.30)';   // comfortable
+    if(value<0.65) return 'rgba(245,158,11,0.35)';
+    if(value<0.80) return 'rgba(245,158,11,0.55)';
+    return 'rgba(239,68,68,0.50)';
+  }
+}
+
+function getRoomData(room, floorIdx, mode){
+  // Derive plausible data from zone state
+  const z1=S.zones[floorIdx*2]||S.zones[0];
+  const z2=S.zones[floorIdx*2+1]||S.zones[1];
+  const isLeft=['open-east','meeting-1','meeting-2','meeting-3','reception'].includes(room.id);
+  const z=isLeft?z1:z2;
+  const jitter=()=>0.85+Math.random()*0.3;
+
+  if(mode==='energy'){
+    const base=room.type==='desk'?4.2:room.type==='office'?2.8:room.type==='kitchen'?3.5:room.type==='bathroom'?1.2:room.type==='common'?1.5:2.0;
+    const occFactor=z.status==='occupied'?0.7+Math.random()*0.5:0.08;
+    const kw=+(base*occFactor*jitter()*(room.sqft/1000)).toFixed(1);
+    const baseline=+(base*1.1*(room.sqft/1000)).toFixed(1);
+    const intensity=Math.min(1,kw/baseline);
+    return {kw,baseline,intensity,occ:z.status==='occupied'?Math.floor(room.desks*(0.3+Math.random()*0.5)):0,temp:z.hvac.currentTemp};
+  } else {
+    const temp=z.hvac.currentTemp+(Math.random()*1.5-0.75);
+    const sp=z.hvac.setpoint;
+    const delta=Math.abs(temp-sp);
+    const intensity=Math.min(1,delta/4);  // 0=at setpoint, 1=4°C off
+    const warmth=(temp-16)/10; // 16°C=0, 26°C=1
+    return {temp:+temp.toFixed(1),setpoint:sp,mode:z.hvac.mode,power:z.hvac.power,intensity:Math.min(1,Math.max(0,warmth)),occ:z.status==='occupied'?Math.floor(room.desks*(0.3+Math.random()*0.5)):0,delta:+delta.toFixed(1)};
+  }
+}
+
+function renderFloorPlan(containerId, mode, floorIdx){
+  const container=document.getElementById(containerId);
+  if(!container)return;
+
+  let tooltip=document.getElementById('fp-tooltip');
+  if(!tooltip){tooltip=document.createElement('div');tooltip.id='fp-tooltip';tooltip.className='fp-tooltip';document.body.appendChild(tooltip);}
+
+  let html='<div class="fp-plan">';
+  FLOOR_ROOMS.forEach(room=>{
+    const data=getRoomData(room,floorIdx,mode);
+    const color=getRoomColor(data.intensity,mode);
+    const valStr=mode==='energy'?`${data.kw} kW`:`${data.temp}°C`;
+    const typeIcon=room.type==='desk'?'💻':room.type==='office'?'🏢':room.type==='kitchen'?'☕':room.type==='bathroom'?'🚻':room.type==='common'?'🚶':'📦';
+
+    html+=`<div class="fp-room" style="left:${room.x}%;top:${room.y}%;width:${room.w}%;height:${room.h}%;background:${color}"
+      data-room="${room.id}" data-mode="${mode}" data-floor="${floorIdx}"
+      onmouseenter="fpHover(event,'${room.id}',${floorIdx},'${mode}')"
+      onmouseleave="fpHoverOut()"
+      >
+      <div class="fp-room-label">${room.name}</div>
+      <div class="fp-room-val">${valStr}</div>
+      <div class="fp-room-sub">${data.occ>0?data.occ+' occupants':room.type==='bathroom'||room.type==='common'?room.type:'Empty'}</div>
+    </div>`;
+  });
+  html+='</div>';
+
+  // Legend
+  if(mode==='energy'){
+    html+=`<div class="fp-legend"><span>Low usage</span><div class="fp-legend-bar" style="background:linear-gradient(to right,rgba(34,197,94,0.3),rgba(245,158,11,0.5),rgba(239,68,68,0.6))"></div><span>High usage</span><span style="margin-left:auto;font-size:10px;color:var(--text-tertiary)">18,000 sq ft · ${FLOOR_NAMES[floorIdx]}</span></div>`;
+  } else {
+    html+=`<div class="fp-legend"><span>Cool (16°C)</span><div class="fp-legend-bar" style="background:linear-gradient(to right,rgba(59,130,246,0.5),rgba(34,197,94,0.4),rgba(245,158,11,0.5),rgba(239,68,68,0.6))"></div><span>Warm (26°C)</span><span style="margin-left:auto;font-size:10px;color:var(--text-tertiary)">18,000 sq ft · ${FLOOR_NAMES[floorIdx]}</span></div>`;
+  }
+  container.innerHTML=html;
+}
+
+function fpHover(evt,roomId,floorIdx,mode){
+  const room=FLOOR_ROOMS.find(r=>r.id===roomId);
+  if(!room)return;
+  const data=getRoomData(room,floorIdx,mode);
+  const tip=document.getElementById('fp-tooltip');
+  if(!tip)return;
+  let rows='';
+  if(mode==='energy'){
+    rows=`<div class="fp-tooltip-row"><span class="tl">Current Load</span><span class="tv">${data.kw} kW</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Baseline</span><span class="tv">${data.baseline} kW</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Saving</span><span class="tv" style="color:var(--green)">${pct(data.kw,data.baseline)}%</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Occupants</span><span class="tv">${data.occ}</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Temperature</span><span class="tv">${data.temp.toFixed(1)}°C</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Area</span><span class="tv">${room.sqft.toLocaleString()} ft²</span></div>`;
+  } else {
+    rows=`<div class="fp-tooltip-row"><span class="tl">Temperature</span><span class="tv">${data.temp}°C</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Setpoint</span><span class="tv">${data.setpoint}°C</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Deviation</span><span class="tv" style="color:${data.delta>1.5?'var(--red)':data.delta>0.5?'var(--orange)':'var(--green)'}">±${data.delta}°C</span></div>
+      <div class="fp-tooltip-row"><span class="tl">HVAC Mode</span><span class="tv">${data.mode}</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Power</span><span class="tv">${data.power}%</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Occupants</span><span class="tv">${data.occ}</span></div>
+      <div class="fp-tooltip-row"><span class="tl">Area</span><span class="tv">${room.sqft.toLocaleString()} ft²</span></div>`;
+  }
+  tip.innerHTML=`<div class="fp-tooltip-title">${room.name}</div>${rows}`;
+  tip.classList.add('visible');
+  tip.style.left=(evt.clientX+14)+'px';
+  tip.style.top=(evt.clientY-10)+'px';
+}
+function fpHoverOut(){const tip=document.getElementById('fp-tooltip');if(tip)tip.classList.remove('visible')}
+// Move tooltip with mouse
+document.addEventListener('mousemove',e=>{const tip=document.getElementById('fp-tooltip');if(tip&&tip.classList.contains('visible')){tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px'}});
+
+// ===== ENERGY =====
+function renderEnergy(mc){
+  const e=S.energy;const sv=pct(e.electricity.todayKwh,e.electricity.baselineKwh);
+  const tab=energyTab;
+  mc.innerHTML=`<div class="page-content"><div class="page-header"><div class="page-title">Energy Management</div><div class="page-subtitle">Metering, optimisation & demand response</div></div>
+    <div class="fp-tabs">
+      <div class="fp-tab ${tab==='data'?'active':''}" onclick="energyTab='data';route()"><i class="fa-solid fa-chart-line" style="margin-right:5px"></i> Data & Charts</div>
+      <div class="fp-tab ${tab==='floorplan'?'active':''}" onclick="energyTab='floorplan';route()"><i class="fa-solid fa-map" style="margin-right:5px"></i> Floor Plan Heat Map</div>
+    </div>
+    ${tab==='floorplan'?renderEnergyFloorPlanTab():renderEnergyDataTab(e,sv)}
+  </div>`;
+  if(tab==='data'){
+    destroyChart('energy-main');
+    charts['energy-main']=new Chart(document.getElementById('ch-energy-main'),{type:'line',data:{labels:HOURS,datasets:[{label:'Electricity',data:e.hourlyElec,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},{label:'Gas',data:e.hourlyGas,borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.06)',fill:true,tension:0.4,pointRadius:0,borderWidth:2},{label:'Water',data:e.hourlyWater,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.04)',fill:true,tension:0.4,pointRadius:0,borderWidth:2}]},options:co()});
+  }
+  if(tab==='floorplan'){setTimeout(()=>renderFloorPlan('fp-energy','energy',fpFloor),50)}
+}
+function renderEnergyDataTab(e,sv){
+  return `<div class="grid-3">
+      <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-bolt"></i></div><div class="stat-value">${e.electricity.todayKwh}</div><div class="stat-label">Electricity — kWh today</div></div>
+      <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-fire-flame-simple"></i></div><div class="stat-value">${e.gas.todayKwh}</div><div class="stat-label">Gas — kWh today</div></div>
+      <div class="stat-card"><div class="stat-icon teal"><i class="fa-solid fa-droplet"></i></div><div class="stat-value">${e.water.todayL}</div><div class="stat-label">Water — m³ today</div></div>
+    </div>
+    <div class="card full-width"><div class="card-header"><div><div class="card-title">Energy Consumption</div><div class="card-subtitle">24-hour profile — kWh</div></div></div><div class="chart-wrap h300"><canvas id="ch-energy-main"></canvas></div></div>
+    <div class="card full-width"><div class="card-header"><div class="card-title">Savings Summary</div></div><div class="savings-row"><div class="savings-item"><div class="savings-item-label">Fractional Zone Savings</div><div class="savings-item-bar"><div class="progress-bar"><div class="progress-fill" style="width:${sv}%;background:var(--green)"></div></div></div><div class="savings-item-value" style="color:var(--green)">${sv}% below baseline</div></div><div class="savings-item"><div class="savings-item-label">vs. Traditional HVAC</div><div class="savings-item-bar"><div class="progress-bar"><div class="progress-fill" style="width:37%;background:var(--blue)"></div></div></div><div class="savings-item-value" style="color:var(--blue)">37% more efficient</div></div></div></div>
+    <div class="card full-width"><div class="card-header"><div class="card-title">Floor-by-Floor Breakdown</div></div><table class="data-table"><tr><th>Floor</th><th>Active</th><th>kWh Today</th><th>Baseline</th><th>Saving</th><th>Cost Saved</th></tr>${S.zones.filter((_,i)=>i%2===0).map(z=>{const fz=S.zones.filter(zz=>zz.floor===z.floor);const kwh=fz.reduce((s,zz)=>s+zz.power.currentKw*8,0);const bkwh=fz.reduce((s,zz)=>s+zz.power.baselineKw*8,0);return `<tr><td>${z.floorName}</td><td class="mono">${fz.filter(zz=>zz.status==='occupied').length}/2</td><td class="mono">${kwh.toFixed(0)}</td><td class="mono" style="color:var(--text-tertiary)">${bkwh.toFixed(0)}</td><td class="mono" style="color:var(--green)">${pct(kwh,bkwh)}%</td><td class="mono" style="color:var(--green)">${gbp((bkwh-kwh)*0.34)}</td></tr>`}).join('')}</table></div>`;
+}
+function renderEnergyFloorPlanTab(){
+  const totalKw=S.zones.reduce((s,z)=>s+z.power.currentKw,0).toFixed(1);
+  const totalBase=S.zones.reduce((s,z)=>s+z.power.baselineKw,0).toFixed(1);
+  return `
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-bolt"></i></div><div class="stat-value">${totalKw}<span class="u">kW</span></div><div class="stat-label">Total Current Load</div></div>
+      <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-gauge-high"></i></div><div class="stat-value">${totalBase}<span class="u">kW</span></div><div class="stat-label">Baseline Load</div></div>
+      <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-leaf"></i></div><div class="stat-value">${pct(+totalKw,+totalBase)}<span class="u">%</span></div><div class="stat-label">Reduction</div></div>
+    </div>
+    <div class="fp-container">
+      <div class="fp-floor-select">${FLOOR_NAMES.map((fn,i)=>`<button class="fp-floor-btn ${fpFloor===i?'active':''}" onclick="fpFloor=${i};renderFloorPlan('fp-energy','energy',${i});this.parentElement.querySelectorAll('.fp-floor-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${fn}</button>`).join('')}</div>
+      <div id="fp-energy"></div>
+    </div>
+    <div class="card full-width" style="margin-top:16px">
+      <div class="card-header"><div class="card-title">Room-by-Room Summary — ${FLOOR_NAMES[fpFloor]}</div></div>
+      <table class="data-table"><tr><th>Room</th><th>Type</th><th>Area</th><th>Load</th><th>Baseline</th><th>Saving</th><th>Occupants</th></tr>
+        ${FLOOR_ROOMS.map(r=>{const d=getRoomData(r,fpFloor,'energy');return `<tr><td style="font-weight:500;color:var(--text-heading)">${r.name}</td><td style="text-transform:capitalize">${r.type}</td><td class="mono">${r.sqft.toLocaleString()} ft²</td><td class="mono">${d.kw} kW</td><td class="mono" style="color:var(--text-tertiary)">${d.baseline} kW</td><td class="mono" style="color:var(--green)">${pct(d.kw,d.baseline)}%</td><td class="mono">${d.occ}</td></tr>`}).join('')}
+      </table>
+    </div>`;
+}
+
+// ===== OCCUPANCY =====
+function renderOccupancy(mc){
+  computeDerived();const o=S.occupancy;
+  const entries=[{t:'09:12',tn:'Ember Technologies',c:4,type:'entry'},{t:'09:08',tn:'Ashfield Partners',c:2,type:'entry'},{t:'09:02',tn:'Fenchurch Investments',c:7,type:'entry'},{t:'08:55',tn:'Graystone Consulting',c:1,type:'exit'},{t:'08:48',tn:'Dalton Advisory',c:3,type:'entry'},{t:'08:41',tn:'Clarke & Wallace',c:5,type:'entry'},{t:'08:35',tn:'Breverton Capital',c:2,type:'entry'},{t:'08:22',tn:'Hartley & Sims',c:6,type:'entry'},{t:'08:15',tn:'Kelvin Analytics',c:3,type:'entry'},{t:'08:01',tn:'Ironside Legal',c:4,type:'entry'}];
+  mc.innerHTML=`<div class="page-content"><div class="page-header"><div class="page-title">Occupancy Tracking</div><div class="page-subtitle">Real-time tenant presence & zone utilisation</div></div>
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-users"></i></div><div class="stat-value">${o.current}</div><div class="stat-label">Current Occupants</div></div>
+      <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-arrow-up"></i></div><div class="stat-value">${o.peakToday.count}</div><div class="stat-label">Peak Today (${o.peakToday.time})</div></div>
+      <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-chart-line"></i></div><div class="stat-value">${o.avgDaily}</div><div class="stat-label">Daily Average</div></div>
+      <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-building"></i></div><div class="stat-value">${o.capacity}</div><div class="stat-label">Building Capacity</div></div>
+    </div>
+    <div class="card full-width"><div class="card-header"><div><div class="card-title">Occupancy Profile</div><div class="card-subtitle">24-hour building occupancy</div></div></div><div class="chart-wrap h250"><canvas id="ch-occ"></canvas></div></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><div class="card-title">Tenant Breakdown</div></div><table class="data-table"><tr><th>Tenant</th><th>Present</th><th>Capacity</th><th>Util</th></tr>${TENANTS.map(t=>{const tz=S.zones.filter(z=>z.tenant===t.name);const p=tz.reduce((s,z)=>s+z.occupants,0);const c=tz.reduce((s,z)=>s+z.maxCapacity,0);const u=c>0?((p/c)*100).toFixed(0):0;return `<tr><td>${t.name}</td><td class="mono">${p}</td><td class="mono">${c}</td><td><div class="progress-bar" style="width:80px;display:inline-block;vertical-align:middle"><div class="progress-fill" style="width:${u}%;background:var(--blue)"></div></div> <span class="mono" style="font-size:11px">${u}%</span></td></tr>`}).join('')}</table></div>
+      <div class="card"><div class="card-header"><div class="card-title">Access Log</div></div><div style="max-height:400px;overflow-y:auto"><table class="data-table"><tr><th>Time</th><th>Tenant</th><th>#</th><th>Type</th></tr>${entries.map(e=>`<tr><td class="mono">${e.t}</td><td>${e.tn}</td><td class="mono">${e.c}</td><td><span style="color:${e.type==='entry'?'var(--green)':'var(--orange)'}">${e.type==='entry'?'→ Entry':'← Exit'}</span></td></tr>`).join('')}</table></div></div>
+    </div></div>`;
+  destroyChart('occ');charts['occ']=new Chart(document.getElementById('ch-occ'),{type:'bar',data:{labels:HOURS,datasets:[{label:'Occupants',data:o.hourly,backgroundColor:'rgba(59,130,246,0.55)',borderRadius:3,barPercentage:0.65}]},options:{...co(),plugins:{legend:{display:false}}}});
+}
+
+// ===== HVAC =====
+function renderHVAC(mc){
+  const h=S.zones.filter(z=>z.hvac.mode==='Heating').length,c=S.zones.filter(z=>z.hvac.mode==='Cooling').length,v=S.zones.filter(z=>z.hvac.mode==='Ventilation').length,off=S.zones.filter(z=>z.hvac.mode==='Off').length;
+  const tab=hvacTab;
+  mc.innerHTML=`<div class="page-content"><div class="page-header"><div class="page-title">HVAC Control</div><div class="page-subtitle">Zone-by-zone heating, cooling & ventilation status</div></div>
+    <div class="fp-tabs">
+      <div class="fp-tab ${tab==='data'?'active':''}" onclick="hvacTab='data';route()"><i class="fa-solid fa-list" style="margin-right:5px"></i> Zone Cards</div>
+      <div class="fp-tab ${tab==='floorplan'?'active':''}" onclick="hvacTab='floorplan';route()"><i class="fa-solid fa-map" style="margin-right:5px"></i> Thermal Floor Plan</div>
+    </div>
+    ${tab==='floorplan'?renderHVACFloorPlanTab(h,c,v,off):renderHVACDataTab(h,c,v,off)}
+  </div>`;
+  if(tab==='data'){
+    destroyChart('hvac');const cols=['#3b82f6','#f59e0b','#22c55e','#8b5cf6','#ef4444','#14b8a6','#f97316','#ec4899'];
+    charts['hvac']=new Chart(document.getElementById('ch-hvac'),{type:'line',data:{labels:HOURS,datasets:FLOOR_NAMES.map((fn,i)=>({label:fn,data:genH(8+Math.random()*6,4),borderColor:cols[i],fill:false,tension:0.3,pointRadius:0,borderWidth:1.5}))},options:co()});
+  }
+  if(tab==='floorplan'){setTimeout(()=>renderFloorPlan('fp-hvac','hvac',fpFloor),50)}
+}
+function renderHVACDataTab(h,c,v,off){
+  return `<div class="summary-bar">
+      <div class="summary-pill"><i class="fa-solid fa-fire" style="color:var(--orange)"></i><div><div class="pill-count">${h}</div><div class="pill-label">Heating</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-snowflake" style="color:var(--blue)"></i><div><div class="pill-count">${c}</div><div class="pill-label">Cooling</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-wind" style="color:var(--purple)"></i><div><div class="pill-count">${v}</div><div class="pill-label">Ventilation</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-power-off" style="color:var(--text-tertiary)"></i><div><div class="pill-count">${off}</div><div class="pill-label">Off</div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:20px">${S.zones.map(z=>{const m=z.hvac.mode;const isFrac=z.hvac.state==='fractional';const fc=m==='Heating'?'var(--orange)':m==='Cooling'?'var(--blue)':m==='Ventilation'?'var(--purple)':'var(--text-tertiary)';return `<div class="hvac-card"><div class="hvac-header"><div class="hvac-zone-id">${z.floorName} — ${z.shortName}</div><div class="mode-tag ${m.toLowerCase()}">${m}</div></div><div class="hvac-temp">${z.hvac.currentTemp.toFixed(1)}°C</div><div class="hvac-sub">Setpoint: ${z.hvac.setpoint}°C · ${z.occupants} occupants</div><div style="margin-bottom:6px"><div class="progress-bar"><div class="progress-fill" style="width:${z.hvac.power}%;background:${fc}"></div></div></div><div class="hvac-bar-label"><span>${z.hvac.power}% power</span>${isFrac?'<span class="frac-badge">fractional</span>':''}</div><div class="hvac-tenant">${z.tenant}</div></div>`}).join('')}</div>
+    <div class="card full-width"><div class="card-header"><div><div class="card-title">HVAC Power — 24h</div><div class="card-subtitle">Aggregated by floor</div></div></div><div class="chart-wrap h250"><canvas id="ch-hvac"></canvas></div></div>`;
+}
+function renderHVACFloorPlanTab(h,c,v,off){
+  const avgTemp=S.zones.filter(z=>z.status==='occupied').reduce((s,z)=>s+z.hvac.currentTemp,0)/Math.max(S.zones.filter(z=>z.status==='occupied').length,1);
+  return `
+    <div class="summary-bar" style="margin-bottom:14px">
+      <div class="summary-pill"><i class="fa-solid fa-fire" style="color:var(--orange)"></i><div><div class="pill-count">${h}</div><div class="pill-label">Heating</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-snowflake" style="color:var(--blue)"></i><div><div class="pill-count">${c}</div><div class="pill-label">Cooling</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-temperature-half" style="color:var(--green)"></i><div><div class="pill-count">${avgTemp.toFixed(1)}°C</div><div class="pill-label">Avg Temp</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-power-off" style="color:var(--text-tertiary)"></i><div><div class="pill-count">${off}</div><div class="pill-label">Off</div></div></div>
+    </div>
+    <div class="fp-container">
+      <div class="fp-floor-select">${FLOOR_NAMES.map((fn,i)=>`<button class="fp-floor-btn ${fpFloor===i?'active':''}" onclick="fpFloor=${i};renderFloorPlan('fp-hvac','hvac',${i});this.parentElement.querySelectorAll('.fp-floor-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${fn}</button>`).join('')}</div>
+      <div id="fp-hvac"></div>
+    </div>
+    <div class="card full-width" style="margin-top:16px">
+      <div class="card-header"><div class="card-title">Room Thermal Summary — ${FLOOR_NAMES[fpFloor]}</div></div>
+      <table class="data-table"><tr><th>Room</th><th>Type</th><th>Temp</th><th>Setpoint</th><th>Deviation</th><th>HVAC Mode</th><th>Power</th><th>Occupants</th></tr>
+        ${FLOOR_ROOMS.map(r=>{const d=getRoomData(r,fpFloor,'hvac');const devColor=d.delta>1.5?'var(--red)':d.delta>0.5?'var(--orange)':'var(--green)';return `<tr><td style="font-weight:500;color:var(--text-heading)">${r.name}</td><td style="text-transform:capitalize">${r.type}</td><td class="mono">${d.temp}°C</td><td class="mono">${d.setpoint}°C</td><td class="mono" style="color:${devColor}">±${d.delta}°C</td><td><span class="mode-tag ${d.mode.toLowerCase()}" style="font-size:10px">${d.mode}</span></td><td class="mono">${d.power}%</td><td class="mono">${d.occ}</td></tr>`}).join('')}
+      </table>
+    </div>`;
+}
+
+// ===== LIGHTING =====
+function renderLighting(mc){
+  const f=S.zones.filter(z=>z.lighting.state==='full').length,d=S.zones.filter(z=>z.lighting.state==='dimmed').length,mn=S.zones.filter(z=>z.lighting.state==='minimal').length,off=S.zones.filter(z=>z.lighting.state==='off').length;
+  mc.innerHTML=`<div class="page-content"><div class="page-header"><div class="page-title">Lighting Control</div><div class="page-subtitle">Zone-based lighting levels & daylight harvesting</div></div>
+    <div class="summary-bar">
+      <div class="summary-pill"><i class="fa-solid fa-sun" style="color:var(--orange)"></i><div><div class="pill-count">${f}</div><div class="pill-label">Full</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-lightbulb" style="color:var(--blue)"></i><div><div class="pill-count">${d}</div><div class="pill-label">Dimmed</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-moon" style="color:var(--purple)"></i><div><div class="pill-count">${mn}</div><div class="pill-label">Minimal</div></div></div>
+      <div class="summary-pill"><i class="fa-solid fa-power-off" style="color:var(--text-tertiary)"></i><div><div class="pill-count">${off}</div><div class="pill-label">Off</div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px">${S.zones.map(z=>{const lv=z.lighting.level;const cl=lv>60?'var(--orange)':lv>20?'var(--blue)':lv>0?'var(--purple)':'var(--text-tertiary)';return `<div class="hvac-card"><div class="hvac-header"><div class="hvac-zone-id">${z.floorName} — ${z.shortName}</div><div class="mode-tag ${z.lighting.state==='off'?'off':z.lighting.state==='full'?'heating':'cooling'}">${z.lighting.state}</div></div><div class="hvac-temp" style="color:${cl}">${lv}%</div><div style="margin-bottom:6px"><div class="progress-bar"><div class="progress-fill" style="width:${lv}%;background:${cl}"></div></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-tertiary);margin-top:6px"><span>${z.lighting.colorTemp}K</span><span>${z.occupants>0?z.occupants+' occupants':'Empty'}</span></div><div class="hvac-tenant">${z.tenant}</div></div>`}).join('')}</div>
+    <div class="card full-width"><div class="card-header"><div><div class="card-title">Lighting Energy</div><div class="card-subtitle">Actual vs full-on baseline — kW</div></div></div><div class="chart-wrap h250"><canvas id="ch-light"></canvas></div></div>
+  </div>`;
+  destroyChart('light');charts['light']=new Chart(document.getElementById('ch-light'),{type:'line',data:{labels:HOURS,datasets:[{label:'Full-On Baseline',data:genH(28,4),borderColor:'#94a3b8',borderDash:[5,5],fill:false,tension:0.3,pointRadius:0,borderWidth:1.5},{label:'Actual (Fractional)',data:genH(12,5),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.08)',fill:true,tension:0.3,pointRadius:0,borderWidth:2}]},options:co()});
+}
+
+// ===== FINANCIALS (NEW) =====
+function renderFinancials(mc){
+  const e=S.energy;
+  const annualElecSave=(e.electricity.baselineKwh-e.electricity.todayKwh)*365*e.electricity.rate;
+  const annualGasSave=(e.gas.baselineKwh-e.gas.todayKwh)*365*e.gas.rate;
+  const annualTotalSave=annualElecSave+annualGasSave;
+  const retrofitCost=285000;
+  const paybackYrs=(retrofitCost/annualTotalSave).toFixed(1);
+  const roi=((annualTotalSave/retrofitCost)*100).toFixed(0);
+  const totalRent=TENANTS.reduce((s,t)=>s+t.sqft*t.rentPsf,0);
+  const serviceCharge=TENANTS.reduce((s,t)=>s+t.sqft*12.5,0);
+  const energyCostBaseline=e.electricity.baselineKwh*365*e.electricity.rate+e.gas.baselineKwh*365*e.gas.rate;
+  const energyCostActual=e.electricity.todayKwh*365*e.electricity.rate+e.gas.todayKwh*365*e.gas.rate;
+  const scReduction=((annualTotalSave/serviceCharge)*100).toFixed(1);
+  const noi=totalRent-serviceCharge-energyCostActual;
+  const noiBaseline=totalRent-serviceCharge-energyCostBaseline;
+  const capRate=5.25;
+  const valuation=noi/capRate*100;
+  const valBaseline=noiBaseline/capRate*100;
+  const valUplift=valuation-valBaseline;
+
+  mc.innerHTML=`<div class="page-content">
+    <div class="page-header"><div class="page-title">Total Costs</div><div class="page-subtitle">Energy cost savings, ROI analysis & asset value impact</div></div>
+
+    <div class="kpi-highlight">
+      <div><div class="kpi-label">Projected Annual Energy Savings</div><div class="kpi-main">${gbp(annualTotalSave)}</div><div class="kpi-sub">↗ vs. pre-retrofit baseline</div></div>
+      <div style="text-align:right"><div style="font-size:12px;color:var(--text-tertiary)">Retrofit Investment</div><div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--text-heading)">${gbp(retrofitCost)}</div></div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-piggy-bank"></i></div><div class="stat-trend up">↗ ${roi}%</div></div><div class="stat-value">${roi}<span class="u">%</span></div><div class="stat-label">Annual ROI</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-clock-rotate-left"></i></div></div><div class="stat-value">${paybackYrs}<span class="u">yrs</span></div><div class="stat-label">Payback Period</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-receipt"></i></div><div class="stat-trend down">↘ ${scReduction}%</div></div><div class="stat-value">${scReduction}<span class="u">%</span></div><div class="stat-label">Service Charge Reduction</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-building-columns"></i></div><div class="stat-trend up">↗</div></div><div class="stat-value">${gbp(valUplift/1000)}k</div><div class="stat-label">Estimated Value Uplift</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Monthly Savings Trend</div></div>
+        <div class="chart-wrap h250"><canvas id="ch-fin-savings"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Cost Breakdown (Annual)</div></div>
+        <div class="chart-wrap h250"><canvas id="ch-fin-costs"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Income & Expenditure Summary</div></div>
+        ${[['Total Contracted Rent (pa)',gbp(totalRent),''],['Service Charge Income (pa)',gbp(serviceCharge),''],['Energy Cost (actual, pa)',gbp(energyCostActual),'green'],['Energy Cost (baseline, pa)',gbp(energyCostBaseline),''],['Net Operating Income',gbp(noi),''],['NOI Uplift from Asset Cloud',gbp(noi-noiBaseline),'green'],['Implied Cap Rate','5.25%',''],['Gross Asset Value',gbp(valuation),'']].map(([k,v,c])=>`<div class="detail-row"><span class="detail-label">${k}</span><span class="detail-value" ${c?`style="color:var(--${c})"`:''}>${v}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Tenant Energy Allocation</div></div>
+        <table class="data-table"><tr><th>Tenant</th><th>Area</th><th>Energy Share</th><th>Monthly Cost</th></tr>
+          ${TENANTS.slice(0,8).map(t=>{const share=(t.sqft/50000*100).toFixed(1);const cost=(energyCostActual/12*t.sqft/50000).toFixed(0);return `<tr><td>${t.name}</td><td class="mono">${t.sqft.toLocaleString()} ft²</td><td class="mono">${share}%</td><td class="mono">${gbp(+cost)}/mo</td></tr>`}).join('')}
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+  destroyChart('fin-savings');
+  const months=['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+  const mSav=months.map((_,i)=>i<3?0:Math.round(annualTotalSave/12*(0.8+Math.random()*0.4)));
+  charts['fin-savings']=new Chart(document.getElementById('ch-fin-savings'),{type:'bar',data:{labels:months,datasets:[{label:'Monthly Savings (£)',data:mSav,backgroundColor:mSav.map(v=>v===0?'rgba(148,163,184,0.3)':'rgba(34,197,94,0.6)'),borderRadius:4}]},options:{...co(),plugins:{legend:{display:false}}}});
+
+  destroyChart('fin-costs');
+  charts['fin-costs']=new Chart(document.getElementById('ch-fin-costs'),{type:'doughnut',data:{labels:['Electricity','Gas','Water','Maintenance','Insurance'],datasets:[{data:[Math.round(energyCostActual*0.7),Math.round(energyCostActual*0.2),8400,42000,18000],backgroundColor:['#3b82f6','#f59e0b','#14b8a6','#8b5cf6','#94a3b8'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#64748b',font:{size:11,family:"'DM Sans'"},usePointStyle:true,padding:12}}}}});
+}
+
+// ===== WATER USE (NEW) =====
+function renderWater(mc){
+  const w=S.energy.water;
+  const savePct=pct(w.todayL,w.baselineL);
+  const annualSave=(w.baselineL-w.todayL)*365;
+  const costPerM3=2.85;
+  const dailyCost=(w.todayL*costPerM3).toFixed(0);
+  const baselineCost=(w.baselineL*costPerM3).toFixed(0);
+  const annualCostSave=annualSave*costPerM3;
+  const hourlyWater=genH(6,3);
+  const hourlyBaseline=genH(8,2);
+  const monthlyActual=[95,88,92,98,105,110,115,108,102,96,90,109];
+  const monthlyBase=[120,115,118,125,135,140,145,138,130,122,118,140];
+
+  mc.innerHTML=`<div class="page-content">
+    <div class="page-header"><div class="page-title">Water Use</div><div class="page-subtitle">Consumption monitoring, leak detection & efficiency tracking</div></div>
+
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon teal"><i class="fa-solid fa-droplet"></i></div><div class="stat-trend down">↘ ${savePct}%</div></div><div class="stat-value">${w.todayL}<span class="u">m³</span></div><div class="stat-label">Today's Consumption</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-gauge-high"></i></div></div><div class="stat-value">${w.baselineL}<span class="u">m³</span></div><div class="stat-label">Baseline (pre-retrofit)</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-piggy-bank"></i></div><div class="stat-trend up">↗</div></div><div class="stat-value">${gbp(+dailyCost)}</div><div class="stat-label">Daily Cost</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-calendar"></i></div></div><div class="stat-value">${gbp(annualCostSave)}</div><div class="stat-label">Projected Annual Saving</div></div>
+    </div>
+
+    <div class="card full-width">
+      <div class="card-header"><div><div class="card-title">Water Consumption — 24h</div><div class="card-subtitle">Actual vs baseline — m³/hr</div></div></div>
+      <div class="chart-wrap h250"><canvas id="ch-water-24h"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Monthly Trend</div><div class="card-subtitle">m³ per month — actual vs baseline</div></div></div>
+        <div class="chart-wrap h250"><canvas id="ch-water-monthly"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Usage by System</div></div>
+        <div class="chart-wrap h250"><canvas id="ch-water-system"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card full-width">
+      <div class="card-header"><div class="card-title">Water Efficiency Measures</div></div>
+      <table class="data-table">
+        <tr><th>Measure</th><th>Status</th><th>Annual Saving</th><th>Detail</th></tr>
+        ${[
+          ['Occupancy-linked flush control','<span class="lease-status active-lease">Active</span>','8,200 L','Reduces flush frequency in unoccupied zones'],
+          ['Smart irrigation (landscaping)','<span class="lease-status active-lease">Active</span>','12,400 L','Weather-responsive, soil moisture sensors'],
+          ['Leak detection sensors','<span class="lease-status active-lease">Active</span>','—','12 sensors across risers & plant room'],
+          ['Greywater recycling','<span class="lease-status expiring">Planned</span>','18,000 L','Q3 2026 installation — washroom recycling'],
+          ['Cooling tower blowdown optimisation','<span class="lease-status active-lease">Active</span>','15,600 L','Conductivity-based control since Jan 2026'],
+          ['Low-flow fixtures','<span class="lease-status active-lease">Active</span>','9,800 L','Installed as part of HVAC retrofit works'],
+          ['Rainwater harvesting','<span class="lease-status under-review">Under Review</span>','22,000 L','Feasibility study in progress'],
+        ].map(([m,s,sv,d])=>`<tr><td style="font-weight:500;color:var(--text-heading)">${m}</td><td>${s}</td><td class="mono" style="color:var(--green)">${sv}</td><td style="font-size:12px">${d}</td></tr>`).join('')}
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Floor-by-Floor Water Use</div></div>
+        <table class="data-table"><tr><th>Floor</th><th>m³/day</th><th>Baseline</th><th>Saving</th></tr>
+          ${FLOOR_NAMES.map((fn,i)=>{const actual=(w.todayL/8*(0.5+Math.random())).toFixed(1);const base=(w.baselineL/8*(0.5+Math.random())).toFixed(1);return `<tr><td>${fn}</td><td class="mono">${actual}</td><td class="mono" style="color:var(--text-tertiary)">${base}</td><td class="mono" style="color:var(--green)">${pct(+actual,+base)}%</td></tr>`}).join('')}
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Alerts & Anomalies</div></div>
+        ${[
+          ['No active leaks detected','All 12 sensors normal','info'],
+          ['Cooling tower consumption elevated','15% above weekly average — monitoring','warning'],
+          ['Ground floor washroom — high usage','Peaked at 2.1 m³/hr at 10:00','info'],
+          ['Rainwater tank level','62% full — 4,200L available','info'],
+        ].map(([msg,detail,sev])=>`<div class="alert-item"><div class="alert-icon-wrap ${sev}"><i class="fa-solid ${sev==='warning'?'fa-triangle-exclamation':'fa-droplet'}"></i></div><div class="alert-body"><div class="alert-msg">${msg}</div><div class="alert-meta">${detail}</div></div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  destroyChart('water-24h');
+  charts['water-24h']=new Chart(document.getElementById('ch-water-24h'),{type:'line',data:{labels:HOURS,datasets:[
+    {label:'Baseline',data:hourlyBaseline,borderColor:'#94a3b8',borderDash:[5,5],fill:false,tension:0.3,pointRadius:0,borderWidth:1.5},
+    {label:'Actual',data:hourlyWater,borderColor:'#14b8a6',backgroundColor:'rgba(20,184,166,0.1)',fill:true,tension:0.3,pointRadius:0,borderWidth:2},
+  ]},options:co()});
+
+  destroyChart('water-monthly');
+  const mLabels=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+  charts['water-monthly']=new Chart(document.getElementById('ch-water-monthly'),{type:'bar',data:{labels:mLabels,datasets:[
+    {label:'Baseline',data:monthlyBase,backgroundColor:'rgba(148,163,184,0.3)',borderRadius:3},
+    {label:'Actual',data:monthlyActual,backgroundColor:'rgba(20,184,166,0.6)',borderRadius:3},
+  ]},options:co()});
+
+  destroyChart('water-system');
+  charts['water-system']=new Chart(document.getElementById('ch-water-system'),{type:'doughnut',data:{labels:['Washrooms','HVAC Cooling','Kitchen/Breakout','Irrigation','Cleaning','Other'],datasets:[{data:[38,28,15,10,6,3],backgroundColor:['#14b8a6','#3b82f6','#f59e0b','#22c55e','#8b5cf6','#94a3b8'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#64748b',font:{size:11,family:"'DM Sans'"},usePointStyle:true,padding:10}}}}});
+}
+
+// ===== COMPLIANCE (NEW) =====
+function renderCompliance(mc){
+  mc.innerHTML=`<div class="page-content">
+    <div class="page-header"><div class="page-title">Compliance & Certification</div><div class="page-subtitle">Regulatory status, EPC rating & maintenance schedules</div></div>
+
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-certificate"></i></div><div class="stat-trend up">↗ Improved</div></div><div class="stat-value">B</div><div class="stat-label">EPC Rating (post-retrofit)</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-shield-halved"></i></div></div><div class="stat-value">94<span class="u">%</span></div><div class="stat-label">Compliance Score</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-wrench"></i></div></div><div class="stat-value">3</div><div class="stat-label">Overdue Actions</div></div>
+    </div>
+
+    <div class="card full-width">
+      <div class="card-header"><div class="card-title">EPC Rating</div><div class="card-subtitle">Energy Performance Certificate — improved from D to B following HVAC retrofit</div></div>
+      <div class="epc-bar">
+        <div class="epc-segment" style="background:#1a8a3a;width:14%">A</div>
+        <div class="epc-segment" style="background:#3b9e3f;width:14%;outline:3px solid var(--text-heading);outline-offset:-2px;z-index:1"><b>B ←</b></div>
+        <div class="epc-segment" style="background:#8cc63f;width:14%">C</div>
+        <div class="epc-segment" style="background:#ffd500;width:14%;color:#333">D</div>
+        <div class="epc-segment" style="background:#f7941d;width:14%">E</div>
+        <div class="epc-segment" style="background:#ed1c24;width:14%">F</div>
+        <div class="epc-segment" style="background:#c00;width:14%">G</div>
+      </div>
+      <div style="display:flex;gap:24px;font-size:12px;color:var(--text-secondary);margin-top:8px">
+        <span><b style="color:var(--text-heading)">Previous:</b> D (78 kWh/m²/yr)</span>
+        <span><b style="color:var(--green)">Current:</b> B (52 kWh/m²/yr)</span>
+        <span><b>MEES Compliant:</b> <span style="color:var(--green);font-weight:600">Yes ✓</span></span>
+      </div>
+    </div>
+
+    <div class="card full-width">
+      <div class="card-header"><div class="card-title">Regulatory & Certification Status</div></div>
+      <table class="data-table">
+        <tr><th>Item</th><th>Status</th><th>Last Completed</th><th>Next Due</th><th>Responsible</th></tr>
+        ${[
+          ['Fire Risk Assessment','<span class="lease-status active-lease">Current</span>','Jan 2026','Jan 2027','Hartley Fire Safety Ltd'],
+          ['Legionella Risk Assessment','<span class="lease-status active-lease">Current</span>','Nov 2025','Nov 2026','Clearwater Compliance'],
+          ['Electrical Installation (EICR)','<span class="lease-status active-lease">Current</span>','Mar 2025','Mar 2030','Sparks & Co'],
+          ['Asbestos Management Plan','<span class="lease-status active-lease">Current</span>','Jun 2024','Jun 2025','HSE Associates'],
+          ['Gas Safety Certificate','<span class="lease-status expiring">Due Soon</span>','Apr 2025','Apr 2026','British Gas Commercial'],
+          ['Lift Inspection (LOLER)','<span class="lease-status active-lease">Current</span>','Dec 2025','Jun 2026','Otis Elevator'],
+          ['Air Conditioning Inspection','<span class="lease-status active-lease">Current</span>','Jan 2026','Jan 2031','Completed with HVAC retrofit'],
+          ['DEC (Display Energy Cert)','<span class="lease-status expiring">Renewal Due</span>','Oct 2024','Oct 2025','EPC Direct'],
+          ['PAT Testing','<span class="lease-status critical-lease">Overdue</span>','Mar 2025','Mar 2026','Portable Safety Ltd'],
+          ['Water Hygiene Monitoring','<span class="lease-status active-lease">Current</span>','Monthly','Apr 2026','Clearwater Compliance'],
+        ].map(([item,status,last,next,who])=>`<tr><td style="font-weight:500;color:var(--text-heading)">${item}</td><td>${status}</td><td class="mono">${last}</td><td class="mono">${next}</td><td>${who}</td></tr>`).join('')}
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Planned Maintenance Schedule</div></div>
+        ${[
+          ['HVAC filter replacement','Quarterly','Next: Apr 2026','All AHU units'],
+          ['Chiller service','Bi-annual','Next: May 2026','Carrier 30XA units'],
+          ['BMS software update','As required','Next: Apr 2026','Asset Cloud v3.3'],
+          ['Fire alarm testing','Weekly','Next: Mon 07 Apr','Zoned system test'],
+          ['Emergency lighting test','Monthly','Next: Apr 2026','Duration test due Jun'],
+          ['Roof inspection','Annual','Next: Sep 2026','Last: Sep 2025'],
+        ].map(([task,freq,next,detail])=>`<div class="detail-row"><div><div style="font-weight:500;color:var(--text-heading)">${task}</div><div style="font-size:11px;color:var(--text-tertiary)">${freq} · ${detail}</div></div><span class="detail-value" style="font-size:11px">${next}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Certifications & Accreditations</div></div>
+        ${[
+          ['BREEAM In-Use','Very Good','Targeting Excellent post-retrofit','green'],
+          ['ISO 50001','Certified','Energy management system','blue'],
+          ['WELL Health-Safety','Achieved','Indoor air quality focus','teal'],
+          ['NABERS UK','4 Star','Energy rating for offices','purple'],
+          ['Wired Certified','Gold','Digital connectivity rating','orange'],
+        ].map(([name,rating,detail,col])=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light)"><div class="stat-icon ${col}" style="width:32px;height:32px;min-width:32px;font-size:12px"><i class="fa-solid fa-award"></i></div><div style="flex:1"><div style="font-weight:500;color:var(--text-heading);font-size:13px">${name} — <span style="color:var(--${col})">${rating}</span></div><div style="font-size:11px;color:var(--text-tertiary)">${detail}</div></div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ===== ALERTS =====
+function renderAlerts(mc){
+  const f=S.alertFilter;let list=S.alerts;
+  if(f==='critical')list=list.filter(a=>a.severity==='critical');else if(f==='warning')list=list.filter(a=>a.severity==='warning');else if(f==='info')list=list.filter(a=>a.severity==='info');else if(f==='unack')list=list.filter(a=>!a.ack);
+  mc.innerHTML=`<div class="page-content"><div class="page-header"><div class="page-title">Alerts & Notifications</div><div class="page-subtitle">${S.alerts.filter(a=>!a.ack).length} unacknowledged alerts</div></div>
+    <div class="filter-bar">${['all','critical','warning','info','unack'].map(fv=>`<button class="filter-btn ${f===fv?'active':''}" onclick="S.alertFilter='${fv}';route()">${fv==='unack'?'Unacknowledged':fv[0].toUpperCase()+fv.slice(1)}</button>`).join('')}</div>
+    <div class="card">${list.map(a=>`<div class="alert-item"><div class="alert-icon-wrap ${a.severity}"><i class="fa-solid ${a.severity==='critical'?'fa-exclamation':a.severity==='warning'?'fa-triangle-exclamation':'fa-info'}"></i></div><div class="alert-body"><div class="alert-msg">${a.msg}</div><div class="alert-meta">${a.id} · ${a.system} · ${a.zone} · ${a.date} ${a.ts}</div></div>${!a.ack?`<button class="alert-ack-btn" onclick="ackAlert('${a.id}')">Acknowledge</button>`:'<span style="font-size:11px;color:var(--green);font-weight:500"><i class="fa-solid fa-check"></i> Acknowledged</span>'}</div>`).join('')}${list.length===0?'<div style="text-align:center;color:var(--text-tertiary);padding:32px">No alerts matching filter</div>':''}</div></div>`;
+}
+function ackAlert(id){const a=S.alerts.find(x=>x.id===id);if(a)a.ack=true;route();renderNav()}
+
+// ===== SETTINGS =====
+function renderSettings(mc){
+  const tab=S.settingsTab;
+  mc.innerHTML=`<div class="page-content"><div class="page-header"><div class="page-title">Settings</div></div>
+    <div class="settings-tabs">${['building','zones','schedules','thresholds','integrations','users','about'].map(t=>`<div class="settings-tab ${tab===t?'active':''}" onclick="S.settingsTab='${t}';route()">${t[0].toUpperCase()+t.slice(1)}</div>`).join('')}</div>
+    ${tab==='about'?settingsContent(tab):`<div class="card">${settingsContent(tab)}</div>`}</div>`;
+}
+function settingsContent(tab){
+  if(tab==='building')return`<div class="card-header"><div class="card-title">Building Profile</div></div>${[['Building Name','One Broadgate'],['Address','1 Broadgate Circle, London EC2M 2QS'],['Gross Area','50,000 sq ft'],['Floors','8'],['Year Built','2011'],['HVAC Retrofit','January 2026'],['Zones','16'],['Tenants','12'],['System','Asset Cloud v3.2'],['Protocol','BACnet IP / Modbus TCP'],['Weather','Met Office — City of London']].map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span class="detail-value">${v}</span></div>`).join('')}`;
+  if(tab==='zones')return`<div class="card-header"><div class="card-title">Zone Configuration</div></div><table class="data-table"><tr><th>Zone</th><th>Floor</th><th>Type</th><th>Tenant</th><th>Heat SP</th><th>Cool SP</th></tr>${S.zones.map(z=>`<tr><td class="mono">${z.id}</td><td>${z.floorName}</td><td>${z.shortName}</td><td>${z.tenant}</td><td class="mono">21°C</td><td class="mono">24°C</td></tr>`).join('')}</table>`;
+  if(tab==='schedules')return`<div class="card-header"><div class="card-title">Operating Schedules</div></div>${[['Weekday Core Hours','07:00 — 19:00'],['Saturday','08:00 — 14:00'],['Sunday & Bank Holidays','Closed (standby)'],['Pre-Conditioning','06:30 (winter) / 07:00 (summer)'],['Night Setback','22:00 — 06:00'],['Holiday Calendar','UK Bank Holidays 2026']].map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span class="detail-value">${v}</span></div>`).join('')}`;
+  if(tab==='thresholds')return`<div class="card-header"><div class="card-title">Alert Thresholds</div></div>${[['Temp Deviation','± 2.0°C'],['Humidity','40–60% RH'],['CO₂','> 1000 ppm'],['Peak Demand','> 90%'],['Unoccupied Timeout','15 min'],['Compressor Cycles','> 6/hour'],['After-Hours Access','After 21:00']].map(([k,v])=>`<div class="detail-row"><span class="detail-label">${k}</span><span class="detail-value">${v}</span></div>`).join('')}`;
+  if(tab==='integrations')return`<div class="card-header"><div class="card-title">System Integrations</div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:8px">${[['BACnet Gateway','32 points · Latency: 12ms'],['Digital Entry System','Kone TurnStyle Pro · 4 gates'],['Weather API','Met Office DataPoint · 15min'],['Electricity Meter','Schneider PM5350 · Modbus TCP'],['Gas Meter','Itron Sentinel · Pulse output'],['Water Meter','Kamstrup flowIQ · M-Bus']].map(([n,d])=>`<div class="integration-card"><div class="int-dot on"></div><div><div class="int-name">${n}</div><div class="int-detail">Connected · ${d}</div></div></div>`).join('')}</div>`;
+  if(tab==='users')return`<div class="card-header"><div class="card-title">User Management</div></div><table class="data-table"><tr><th>Name</th><th>Email</th><th>Role</th><th>Last Login</th></tr>${[['James Hartley','admin@assetcloud.io','Building Manager','31 Mar 08:52'],['Sarah Chen','s.chen@onebroadgate.co.uk','Operations','31 Mar 07:30'],['Marcus Wright','m.wright@langfordpg.co.uk','Property Director','28 Mar 14:15'],['Asset Cloud Support','support@assetcloud.io','System Admin','30 Mar 22:00']].map(([n,e,r,l])=>`<tr><td>${n}</td><td class="mono" style="font-size:11px">${e}</td><td>${r}</td><td class="mono" style="font-size:11px">${l}</td></tr>`).join('')}</table>`;
+  if(tab==='about')return renderAboutDiagram();
+  return '';
+}
+
+// ===== INTERACTIVE NODE MAP =====
+const MAP_NODES=[
+  // Layer 0: External
+  {id:'ext-weather',name:'Met Office API',icon:'fa-cloud-sun',layer:0,color:'#f59e0b',x:5,y:4,detail:{type:'External Feed',protocol:'HTTPS REST',poll:'15 min',data:'Temp, humidity, wind, solar irradiance',endpoint:'datapoint.metoffice.gov.uk'},conn:['edge-mqtt']},
+  {id:'ext-grid',name:'National Grid ESO',icon:'fa-bolt',layer:0,color:'#f59e0b',x:20,y:4,detail:{type:'External Feed',protocol:'HTTPS REST',poll:'5 min',data:'Grid carbon intensity (g CO₂/kWh)',endpoint:'api.carbonintensity.org.uk'},conn:['edge-mqtt']},
+  {id:'ext-tariff',name:'Energy Tariff Feed',icon:'fa-chart-line',layer:0,color:'#f59e0b',x:35,y:4,detail:{type:'External Feed',protocol:'HTTPS REST',poll:'30 min',data:'Half-hourly electricity & gas pricing',endpoint:'Supplier portal API'},conn:['edge-mqtt']},
+  {id:'ext-ntp',name:'NTP Time Server',icon:'fa-clock',layer:0,color:'#f59e0b',x:50,y:4,detail:{type:'External Service',protocol:'NTP',poll:'60s sync',data:'GPS-synced UTC time',endpoint:'pool.ntp.org'},conn:['edge-ctrl']},
+  {id:'ext-solar',name:'Sunrise/Sunset API',icon:'fa-map-location-dot',layer:0,color:'#f59e0b',x:65,y:4,detail:{type:'External Feed',protocol:'HTTPS',poll:'Daily',data:'Solar position, dawn/dusk times',endpoint:'api.sunrise-sunset.org'},conn:['edge-mqtt']},
+  {id:'ext-forecast',name:'Occupancy Forecast',icon:'fa-calendar-days',layer:0,color:'#f59e0b',x:80,y:4,detail:{type:'ML Model',protocol:'Internal',poll:'Hourly',data:'Predicted zone occupancy by hour',endpoint:'Asset Cloud ML engine'},conn:['cloud-frac']},
+
+  // Layer 1: HVAC Plant
+  {id:'hvac-boiler1',name:'Boiler 1 (Riello)',icon:'fa-fire',layer:1,color:'#ef4444',x:3,y:17,detail:{type:'HVAC Plant',protocol:'BACnet IP',points:'12',data:'Flow/return temp, flame, modulation %',model:'Riello RDB 340 kW'},conn:['gw-bacnet','hvac-pumps-p']},
+  {id:'hvac-boiler2',name:'Boiler 2 (Riello)',icon:'fa-fire',layer:1,color:'#ef4444',x:18,y:17,detail:{type:'HVAC Plant',protocol:'BACnet IP',points:'12',data:'Flow/return temp, flame, modulation %',model:'Riello RDB 340 kW'},conn:['gw-bacnet','hvac-pumps-p']},
+  {id:'hvac-chiller1',name:'Chiller 1 (Carrier)',icon:'fa-snowflake',layer:1,color:'#3b82f6',x:33,y:17,detail:{type:'HVAC Plant',protocol:'BACnet IP',points:'18',data:'Compressor, COP, condenser press, fault codes',model:'Carrier 30XA 280 kW'},conn:['gw-bacnet','hvac-tower']},
+  {id:'hvac-chiller2',name:'Chiller 2 (Carrier)',icon:'fa-snowflake',layer:1,color:'#3b82f6',x:48,y:17,detail:{type:'HVAC Plant',protocol:'BACnet IP',points:'18',data:'Compressor, COP, condenser press, fault codes',model:'Carrier 30XA 280 kW'},conn:['gw-bacnet','hvac-tower']},
+  {id:'hvac-tower',name:'Cooling Tower',icon:'fa-water',layer:1,color:'#14b8a6',x:63,y:17,detail:{type:'HVAC Plant',protocol:'BACnet IP',points:'8',data:'Fan VFD, conductivity, blowdown valve',model:'BAC 2-cell'},conn:['gw-bacnet']},
+  {id:'hvac-pumps-p',name:'Primary Pumps (×2)',icon:'fa-arrows-spin',layer:1,color:'#8b5cf6',x:78,y:17,detail:{type:'HVAC Distribution',protocol:'BACnet IP',points:'6',data:'Speed ref, ΔP, kW feedback',model:'Grundfos VFD'},conn:['gw-bacnet']},
+
+  // Layer 1b: AHUs
+  {id:'hvac-ahu1',name:'AHU-1 (G & 1st)',icon:'fa-wind',layer:1,color:'#6366f1',x:3,y:27,detail:{type:'Air Handling Unit',protocol:'BACnet IP',points:'22',data:'Supply/extract temp, filter ΔP, enthalpy wheel, CO₂ DCV',serves:'Ground Floor & 1st Floor'},conn:['gw-bacnet','zone-vav','zone-fcu']},
+  {id:'hvac-ahu2',name:'AHU-2 (2nd & 3rd)',icon:'fa-wind',layer:1,color:'#6366f1',x:18,y:27,detail:{type:'Air Handling Unit',protocol:'BACnet IP',points:'22',data:'Mixed-mode, economiser, humidity control',serves:'2nd Floor & 3rd Floor'},conn:['gw-bacnet','zone-vav','zone-fcu']},
+  {id:'hvac-ahu3',name:'AHU-3 (4th & 5th)',icon:'fa-wind',layer:1,color:'#6366f1',x:33,y:27,detail:{type:'Air Handling Unit',protocol:'BACnet IP',points:'22',data:'VAV primary, supply air temp reset',serves:'4th Floor & 5th Floor'},conn:['gw-bacnet','zone-vav','zone-fcu']},
+  {id:'hvac-ahu4',name:'AHU-4 (6th & Srv)',icon:'fa-wind',layer:1,color:'#6366f1',x:48,y:27,detail:{type:'Air Handling Unit',protocol:'BACnet IP',points:'22',data:'Dedicated cooling, N+1 fan array, HEPA',serves:'6th Floor & Server Room'},conn:['gw-bacnet','zone-vav','zone-fcu']},
+
+  // Layer 1c: Zone devices
+  {id:'zone-vav',name:'VAV Boxes (×16)',icon:'fa-bars-staggered',layer:1,color:'#22c55e',x:63,y:27,detail:{type:'Zone Terminal',protocol:'BACnet MS/TP',points:'64',data:'Damper position, reheat coil, airflow sensor',perZone:'4 points each'},conn:['gw-bacnet-mstp','zone-therm']},
+  {id:'zone-fcu',name:'Fan Coil Units (×16)',icon:'fa-fan',layer:1,color:'#22c55e',x:78,y:27,detail:{type:'Zone Terminal',protocol:'BACnet MS/TP',points:'48',data:'Fan speed, CHW/HW valves, 0-10V',perZone:'3 points each'},conn:['gw-bacnet-mstp','zone-therm']},
+  {id:'zone-therm',name:'Zone Thermostats (×16)',icon:'fa-gauge',layer:1,color:'#22c55e',x:3,y:37,detail:{type:'Zone Sensor',protocol:'BACnet MS/TP',points:'48',data:'Temp + humidity + CO₂ + setpoint',perZone:'3 points each'},conn:['gw-bacnet-mstp']},
+
+  // Layer 1d: Env sensors
+  {id:'sens-temp',name:'Temp Sensors (×48)',icon:'fa-thermometer-half',layer:1,color:'#14b8a6',x:18,y:37,detail:{type:'Environmental',protocol:'BACnet MS/TP',points:'48',data:'Duct supply, return & zone temps',accuracy:'±0.3°C Pt1000'},conn:['gw-bacnet-mstp']},
+  {id:'sens-co2',name:'CO₂ Sensors (×16)',icon:'fa-smog',layer:1,color:'#14b8a6',x:33,y:37,detail:{type:'Environmental',protocol:'BACnet MS/TP',points:'16',data:'NDIR 0-5000 ppm',drives:'Demand-controlled ventilation'},conn:['gw-bacnet-mstp']},
+  {id:'sens-aq',name:'Air Quality (×8)',icon:'fa-wind',layer:1,color:'#14b8a6',x:48,y:37,detail:{type:'Environmental',protocol:'BACnet IP',points:'16',data:'PM2.5, VOCs',location:'Lobby & open-plan areas'},conn:['gw-bacnet']},
+
+  // Layer 1e: Lighting
+  {id:'light-dali',name:'DALI-2 Luminaires (×512)',icon:'fa-lightbulb',layer:1,color:'#f59e0b',x:63,y:37,detail:{type:'Lighting',protocol:'DALI-2',points:'512',data:'Dimming level, status, fault',buses:'8 DALI lines'},conn:['gw-dali']},
+  {id:'light-lux',name:'Lux Sensors (×32)',icon:'fa-sun',layer:1,color:'#f59e0b',x:78,y:37,detail:{type:'Lighting Sensor',protocol:'DALI-2',points:'32',data:'Ambient lux level for daylight harvesting',output:'0-10V analogue'},conn:['gw-dali']},
+  {id:'light-pir',name:'PIR Detectors (×48)',icon:'fa-eye',layer:1,color:'#f59e0b',x:3,y:47,detail:{type:'Presence Detection',protocol:'DALI-2 / Dry contact',points:'48',data:'Zone presence, 15-min timeout, OR logic',coverage:'Per zone ceiling mount'},conn:['gw-dali','access-desk']},
+
+  // Layer 1f: Metering
+  {id:'meter-elec',name:'Main Elec Meter',icon:'fa-bolt',layer:1,color:'#ef4444',x:18,y:47,detail:{type:'Power Metering',protocol:'Modbus TCP',points:'14',data:'V, I, kW, kWh, PF, THD per phase',model:'Schneider PM5350, CT 2000:5'},conn:['gw-modbus']},
+  {id:'meter-sub',name:'Floor Sub-Meters (×8)',icon:'fa-bolt',layer:1,color:'#ef4444',x:33,y:47,detail:{type:'Power Metering',protocol:'Modbus RTU',points:'24',data:'kWh per floor',model:'Schneider PM3250'},conn:['gw-modbus']},
+  {id:'meter-tenant',name:'Tenant Meters (×12)',icon:'fa-bolt',layer:1,color:'#ef4444',x:48,y:47,detail:{type:'Billing Metering',protocol:'Modbus RTU',points:'24',data:'kWh per tenant, MID approved',billing:'Service charge allocation'},conn:['gw-modbus']},
+  {id:'meter-gas',name:'Gas Meter',icon:'fa-fire-flame-simple',layer:1,color:'#f59e0b',x:63,y:47,detail:{type:'Gas Metering',protocol:'Pulse → Modbus',points:'2',data:'m³ consumption, 0.01 resolution',model:'Itron Sentinel'},conn:['gw-modbus']},
+  {id:'meter-water',name:'Water Meter',icon:'fa-droplet',layer:1,color:'#14b8a6',x:78,y:47,detail:{type:'Water Metering',protocol:'M-Bus',points:'3',data:'m³, flow rate, leak threshold',model:'Kamstrup flowIQ'},conn:['gw-mbus']},
+
+  // Layer 1g: Access
+  {id:'access-turn',name:'Turnstiles (×4)',icon:'fa-id-card',layer:1,color:'#8b5cf6',x:3,y:57,detail:{type:'Access Control',protocol:'REST API',points:'8',data:'RFID + QR, entry/exit count, tenant ID',model:'Kone TurnStyle Pro'},conn:['edge-mqtt']},
+  {id:'access-floor',name:'Floor Readers (×16)',icon:'fa-door-open',layer:1,color:'#8b5cf6',x:18,y:57,detail:{type:'Access Control',protocol:'Wiegand → IP',points:'16',data:'Per-zone card swipe, access granted/denied',model:'HID iCLASS SE'},conn:['edge-mqtt']},
+  {id:'access-cam',name:'People Counters (×8)',icon:'fa-video',layer:1,color:'#8b5cf6',x:33,y:57,detail:{type:'Occupancy Counting',protocol:'HTTPS API',points:'16',data:'In/out count, edge AI, GDPR compliant',model:'Axis P1455-LE'},conn:['edge-mqtt']},
+  {id:'access-desk',name:'Desk Sensors (×120)',icon:'fa-wifi',layer:1,color:'#8b5cf6',x:48,y:57,detail:{type:'Presence Detection',protocol:'Zigbee 3.0',points:'120',data:'Occupied/vacant, battery-free EnOcean',mesh:'868 MHz Zigbee mesh'},conn:['gw-zigbee']},
+
+  // Layer 1h: Fire & Water
+  {id:'fire-panel',name:'Fire Alarm Panel',icon:'fa-bell',layer:1,color:'#ef4444',x:63,y:57,detail:{type:'Life Safety',protocol:'BACnet Gateway',points:'8',data:'Zone alarm, fault, isolate status',model:'Advanced MxPro 5, 4 loops'},conn:['gw-bacnet']},
+  {id:'water-dhw',name:'DHW System',icon:'fa-faucet',layer:1,color:'#14b8a6',x:78,y:57,detail:{type:'Water / Legionella',protocol:'BACnet IP',points:'10',data:'Calorifier temp, TMV outlets, flush log',compliance:'L8 / HSG274'},conn:['gw-bacnet']},
+  {id:'water-leak',name:'Leak Detection (×12)',icon:'fa-droplet',layer:1,color:'#14b8a6',x:3,y:66,detail:{type:'Water Safety',protocol:'Dry contact → BMS',points:'12',data:'Cable sensors on risers, plant room, voids',response:'Auto-alert on detection'},conn:['gw-bacnet']},
+  {id:'meter-solar',name:'Solar PV Inverter',icon:'fa-solar-panel',layer:1,color:'#f59e0b',x:18,y:66,detail:{type:'Generation',protocol:'Modbus TCP',points:'6',data:'kW generation, kWh total, export',capacity:'12 kWp rooftop'},conn:['gw-modbus']},
+  {id:'blinds',name:'Blinds / Shading (×16)',icon:'fa-sliders',layer:1,color:'#94a3b8',x:33,y:66,detail:{type:'Solar Shading',protocol:'KNX/TP',points:'16',data:'Position %, wind interlock, scene',control:'Motorised roller blinds'},conn:['gw-knx']},
+  {id:'lifts',name:'Lift Controller (×2)',icon:'fa-elevator',layer:1,color:'#94a3b8',x:48,y:66,detail:{type:'Vertical Transport',protocol:'API',points:'4',data:'Usage telemetry, destination dispatch',model:'Otis Compass'},conn:['edge-mqtt']},
+  {id:'emerg-light',name:'Emergency Lights (×24)',icon:'fa-plug-circle-bolt',layer:1,color:'#f59e0b',x:63,y:66,detail:{type:'Life Safety Lighting',protocol:'DALI-2',points:'24',data:'Self-test, duration, fault reporting',compliance:'BS 5266'},conn:['gw-dali']},
+  {id:'ups',name:'UPS Monitor',icon:'fa-car-battery',layer:1,color:'#94a3b8',x:78,y:66,detail:{type:'Power Protection',protocol:'Modbus TCP',points:'8',data:'Battery SOC, load %, runtime, temp',model:'Eaton 9PX'},conn:['gw-modbus']},
+
+  // Layer 2: Gateways
+  {id:'gw-bacnet',name:'BACnet/IP Gateway',icon:'fa-network-wired',layer:2,color:'#7c3aed',x:8,y:78,detail:{type:'Protocol Gateway',protocol:'BACnet IP',points:'148',data:'All BACnet IP field devices',model:'Loytec L-Gate',latency:'12ms'},conn:['edge-opcua']},
+  {id:'gw-bacnet-mstp',name:'BACnet MS/TP Bridge',icon:'fa-network-wired',layer:2,color:'#7c3aed',x:23,y:78,detail:{type:'Protocol Gateway',protocol:'BACnet MS/TP → IP',points:'176',data:'VAVs, FCUs, thermostats, zone sensors',transport:'RS-485 trunk'},conn:['edge-opcua']},
+  {id:'gw-modbus',name:'Modbus TCP Gateway',icon:'fa-network-wired',layer:2,color:'#7c3aed',x:38,y:78,detail:{type:'Protocol Gateway',protocol:'Modbus RTU/TCP',points:'78',data:'All power meters, gas, solar, UPS',model:'Moxa MGate 5105'},conn:['edge-opcua']},
+  {id:'gw-dali',name:'DALI-2 Gateway',icon:'fa-network-wired',layer:2,color:'#7c3aed',x:53,y:78,detail:{type:'Protocol Gateway',protocol:'DALI-2 → IP',points:'616',data:'512 luminaires + lux + PIR + emergency',model:'Helvar 910, 8 lines'},conn:['edge-opcua']},
+  {id:'gw-mbus',name:'M-Bus Converter',icon:'fa-network-wired',layer:2,color:'#7c3aed',x:65,y:78,detail:{type:'Protocol Gateway',protocol:'M-Bus → TCP',points:'6',data:'Water meter, heat meter',model:'Relay PadPuls'},conn:['edge-opcua']},
+  {id:'gw-zigbee',name:'Zigbee Coordinator',icon:'fa-tower-broadcast',layer:2,color:'#7c3aed',x:77,y:78,detail:{type:'Wireless Gateway',protocol:'Zigbee 3.0',points:'120',data:'Desk sensors, 868 MHz mesh',model:'EnOcean gateway'},conn:['edge-opcua']},
+  {id:'gw-knx',name:'KNX/IP Router',icon:'fa-network-wired',layer:2,color:'#7c3aed',x:89,y:78,detail:{type:'Protocol Gateway',protocol:'KNX/TP → IP',points:'16',data:'Blinds, shading actuators',model:'ABB IPR/S'},conn:['edge-opcua']},
+
+  // Layer 3: Edge
+  {id:'edge-opcua',name:'OPC-UA Server',icon:'fa-sitemap',layer:3,color:'#0ea5e9',x:25,y:88,detail:{type:'Edge — Unified Namespace',protocol:'OPC-UA',points:'420 normalised',data:'All gateway points unified',role:'Single source of truth for edge'},conn:['edge-ctrl']},
+  {id:'edge-ctrl',name:'Edge Controller',icon:'fa-microchip',layer:3,color:'#0ea5e9',x:50,y:88,detail:{type:'Edge Computer',protocol:'Internal',data:'Local historian, 72h buffer, failover',model:'Dell 3000 — i5 / 16GB',role:'Store & forward, local logic'},conn:['edge-mqtt']},
+  {id:'edge-mqtt',name:'MQTT Broker (Edge)',icon:'fa-right-to-bracket',layer:3,color:'#0ea5e9',x:75,y:88,detail:{type:'Message Broker',protocol:'MQTT 3.1.1 / TLS 1.3',data:'Topic-per-point, QoS 1',role:'Encrypted tunnel to cloud',queue:'Offline resilience — queued publish on reconnect'},conn:['cloud-ingest']},
+
+  // Layer 4: Cloud Platform
+  {id:'cloud-ingest',name:'Stream Processor',icon:'fa-code-branch',layer:4,color:'#3b82f6',x:10,y:96,detail:{type:'Cloud — Ingestion',protocol:'MQTT subscribe',data:'Real-time ETL, normalisation, unit conversion',throughput:'~1,200 messages/sec peak'},conn:['cloud-tsdb','cloud-pg','cloud-twin']},
+  {id:'cloud-tsdb',name:'Time-Series DB',icon:'fa-database',layer:4,color:'#3b82f6',x:28,y:96,detail:{type:'Cloud — Storage',protocol:'InfluxDB Cloud',data:'2-year retention, downsample to 5m/1h/1d',resolution:'1s for HVAC, 15s for meters'},conn:['cloud-frac','cloud-energy','cloud-fdd','cloud-carbon']},
+  {id:'cloud-pg',name:'PostgreSQL',icon:'fa-table',layer:4,color:'#3b82f6',x:44,y:96,detail:{type:'Cloud — Relational',protocol:'PostgreSQL 16',data:'Asset registry, zones, tenants, leases, config',role:'System of record'},conn:['cloud-frac','cloud-cost','cloud-api']},
+  {id:'cloud-twin',name:'Digital Twin',icon:'fa-folder-tree',layer:4,color:'#3b82f6',x:60,y:96,detail:{type:'Cloud — Model',data:'Virtual building, zone topology, equipment hierarchy',role:'Spatial context for all analytics'},conn:['cloud-frac','cloud-comfort','cloud-fdd']},
+  {id:'cloud-frac',name:'Fractional Zone Engine',icon:'fa-brain',layer:4,color:'#2563eb',x:5,y:105,detail:{type:'Analytics — Core Logic',data:'Occupancy → HVAC / lighting / power activation',role:'Only condition occupied zones',output:'Zone setpoint & mode commands'},conn:['cloud-api','out-dash']},
+  {id:'cloud-energy',name:'Energy Optimiser',icon:'fa-chart-line',layer:4,color:'#2563eb',x:22,y:105,detail:{type:'Analytics',data:'Demand prediction, load shifting, tariff arbitrage',input:'TSDB + weather + tariff + forecast'},conn:['cloud-api','out-dash']},
+  {id:'cloud-comfort',name:'Comfort Manager',icon:'fa-temperature-half',layer:4,color:'#2563eb',x:39,y:105,detail:{type:'Analytics',data:'PMV/PPD model, adaptive setpoints',input:'Zone temps, humidity, occupancy, complaints'},conn:['cloud-api','out-dash']},
+  {id:'cloud-fdd',name:'Fault Detection',icon:'fa-bell',layer:4,color:'#2563eb',x:56,y:105,detail:{type:'Analytics — FDD',data:'Rule-based + ML anomaly detection',output:'Auto-generated alerts, severity scoring'},conn:['cloud-api','out-dash','out-notify']},
+  {id:'cloud-carbon',name:'Carbon & ESG',icon:'fa-leaf',layer:4,color:'#2563eb',x:73,y:105,detail:{type:'Analytics',data:'Scope 1+2 calc, EPC projection, NABERS, GRESB',input:'Energy data + grid carbon intensity'},conn:['cloud-api','out-reports','out-dash']},
+  {id:'cloud-cost',name:'Cost Allocation',icon:'fa-scale-balanced',layer:4,color:'#2563eb',x:88,y:105,detail:{type:'Analytics',data:'Tenant sub-metering, service charge disaggregation',output:'Per-tenant cost breakdown'},conn:['cloud-api','out-dash','out-tenant']},
+  {id:'cloud-api',name:'REST API',icon:'fa-plug',layer:4,color:'#3b82f6',x:45,y:113,detail:{type:'Cloud — API Layer',protocol:'HTTPS, OAuth 2.0',data:'Rate-limited, webhook events, JSON',docs:'OpenAPI 3.0 spec'},conn:['out-dash','out-mobile','out-tenant','out-reports','out-notify','out-pm']},
+
+  // Layer 5: Outputs
+  {id:'out-dash',name:'Web Dashboard',icon:'fa-display',layer:5,color:'#22c55e',x:5,y:122,detail:{type:'Operator Interface',data:'This interface — all pages, real-time',access:'Chrome / Edge / Safari',auth:'SSO + MFA'},conn:[]},
+  {id:'out-mobile',name:'Mobile App',icon:'fa-mobile-screen',layer:5,color:'#22c55e',x:20,y:122,detail:{type:'Operator Interface',data:'Push alerts, zone override, approval flows',platforms:'iOS & Android'},conn:[]},
+  {id:'out-tenant',name:'Tenant Portal',icon:'fa-chart-bar',layer:5,color:'#22c55e',x:35,y:122,detail:{type:'Tenant Interface',data:'Per-tenant energy view, comfort feedback, access log',access:'Branded sub-domain per building'},conn:[]},
+  {id:'out-reports',name:'Automated Reports',icon:'fa-file-pdf',layer:5,color:'#22c55e',x:50,y:122,detail:{type:'Output',data:'Weekly energy, monthly ESG, quarterly board pack',format:'PDF + Excel, scheduled or on-demand'},conn:[]},
+  {id:'out-notify',name:'Notification Bus',icon:'fa-bell',layer:5,color:'#22c55e',x:65,y:122,detail:{type:'Output',data:'Email, SMS, Teams/Slack webhook, push',triggers:'Alert severity thresholds'},conn:[]},
+  {id:'out-pm',name:'Property Manager',icon:'fa-building-columns',layer:5,color:'#22c55e',x:80,y:122,detail:{type:'Stakeholder Interface',data:'Portfolio roll-up, multi-site benchmarking, NOI',access:'Role-based view'},conn:[]},
+];
+
+const LAYER_COLORS={0:'#fef3c7',1:'#dcfce7',2:'#ede9fe',3:'#dbeafe',4:'#dbeafe',5:'#fef3c7'};
+const LAYER_NAMES={0:'External Data Sources',1:'Field Devices & Sensors',2:'Protocol Gateways',3:'Edge Computing',4:'Cloud Platform',5:'Operator Interfaces'};
+
+let mapSelectedNode=null;
+let mapHistory=[];
+
+function renderNodeMap(mc){
+  mapSelectedNode=mapSelectedNode||'cloud-frac';
+  mc.innerHTML=`<div class="page-content">
+    <div class="page-header"><div class="page-title">System Map</div><div class="page-subtitle">Interactive node topology — click any node to explore connections</div></div>
+    <div class="nm-layer-legend">
+      ${Object.entries(LAYER_NAMES).map(([k,v])=>`<div class="nm-legend-item"><div class="nm-legend-dot" style="background:${LAYER_COLORS[k]}"></div>${v}</div>`).join('')}
+    </div>
+    <div id="nm-breadcrumb" class="nm-breadcrumb"></div>
+    <div class="nm-wrap">
+      <div class="nm-canvas" id="nm-canvas">
+        <svg class="nm-svg" id="nm-svg"></svg>
+        <div id="nm-nodes"></div>
+      </div>
+      <div class="nm-detail" id="nm-detail"></div>
+    </div>
+  </div>`;
+  drawMap();
+}
+
+function getNodeConnections(nodeId){
+  const incoming=MAP_NODES.filter(n=>n.conn.includes(nodeId)).map(n=>n.id);
+  const outgoing=MAP_NODES.find(n=>n.id===nodeId)?.conn||[];
+  return {incoming,outgoing};
+}
+
+function getAllConnected(nodeId){
+  const {incoming,outgoing}=getNodeConnections(nodeId);
+  return new Set([...incoming,...outgoing]);
+}
+
+function drawMap(){
+  const canvas=document.getElementById('nm-canvas');
+  const nodesDiv=document.getElementById('nm-nodes');
+  const svg=document.getElementById('nm-svg');
+  const detailDiv=document.getElementById('nm-detail');
+  const bcDiv=document.getElementById('nm-breadcrumb');
+  const sel=mapSelectedNode;
+  const connected=getAllConnected(sel);
+  const {incoming,outgoing}=getNodeConnections(sel);
+
+  // Breadcrumb
+  if(mapHistory.length>0){
+    bcDiv.innerHTML=mapHistory.map(h=>{const nd=MAP_NODES.find(n=>n.id===h);return `<span onclick="mapNav('${h}')">${nd?.name||h}</span>`}).join('<i class="fa-solid fa-chevron-right" style="font-size:8px;margin:0 2px"></i>')
+      +`<i class="fa-solid fa-chevron-right" style="font-size:8px;margin:0 2px"></i><b style="color:var(--text-heading)">${MAP_NODES.find(n=>n.id===sel)?.name}</b>`;
+  } else {
+    bcDiv.innerHTML=`<b style="color:var(--text-heading)">${MAP_NODES.find(n=>n.id===sel)?.name}</b> <span style="color:var(--text-tertiary);margin-left:4px;font-weight:400">— click any node to navigate</span>`;
+  }
+
+  // Render nodes
+  const cW=canvas.offsetWidth, cH=canvas.offsetHeight;
+  let nodesHtml='';
+  MAP_NODES.forEach(n=>{
+    const isSel=n.id===sel;
+    const isCon=connected.has(n.id);
+    const cls=isSel?'selected':isCon?'connected':'dim';
+    const px=(n.x/100)*cW;
+    const py=(n.y/126)*cH;
+    const bg=LAYER_COLORS[n.layer]||'#f0f0f0';
+    nodesHtml+=`<div class="nm-node ${cls}" id="nmn-${n.id}" style="left:${px}px;top:${py}px;background:${isSel?'var(--blue-bg)':isCon?'var(--bg-white)':bg}" onclick="mapNav('${n.id}')"><i class="fa-solid ${n.icon}" style="color:${n.color}"></i><div class="nm-n">${n.name}</div></div>`;
+  });
+  nodesDiv.innerHTML=nodesHtml;
+
+  // Render SVG lines after nodes are placed
+  requestAnimationFrame(()=>{
+    let lines='';
+    MAP_NODES.forEach(n=>{
+      n.conn.forEach(targetId=>{
+        const srcEl=document.getElementById('nmn-'+n.id);
+        const tgtEl=document.getElementById('nmn-'+targetId);
+        if(!srcEl||!tgtEl)return;
+        const sr=srcEl.getBoundingClientRect();
+        const tr=tgtEl.getBoundingClientRect();
+        const cr=canvas.getBoundingClientRect();
+        const x1=sr.left-cr.left+sr.width/2;
+        const y1=sr.top-cr.top+sr.height/2;
+        const x2=tr.left-cr.left+tr.width/2;
+        const y2=tr.top-cr.top+tr.height/2;
+        const isActive=(n.id===sel&&connected.has(targetId))||(targetId===sel&&connected.has(n.id));
+        const isDim=!isActive&&(n.id!==sel&&targetId!==sel);
+        const color=n.color||'#94a3b8';
+        lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isActive?color:'#94a3b8'}" class="${isActive?'active':isDim?'dim':''}"/>`;
+      });
+    });
+    svg.innerHTML=lines;
+  });
+
+  // Detail panel
+  const nd=MAP_NODES.find(n=>n.id===sel);
+  if(!nd){detailDiv.innerHTML='';return;}
+  const d=nd.detail||{};
+  detailDiv.innerHTML=`
+    <div class="nm-detail-header">
+      <div class="nm-detail-icon" style="background:${LAYER_COLORS[nd.layer]};color:${nd.color}"><i class="fa-solid ${nd.icon}"></i></div>
+      <div class="nm-detail-title">${nd.name}</div>
+      <div class="nm-detail-sub">${LAYER_NAMES[nd.layer]} · Layer ${nd.layer}</div>
+    </div>
+    <div class="nm-detail-section">
+      <div class="nm-detail-section-title">Specifications</div>
+      ${Object.entries(d).map(([k,v])=>`<div class="nm-detail-row"><span class="dl">${k.charAt(0).toUpperCase()+k.slice(1)}</span><span class="dv">${v}</span></div>`).join('')}
+    </div>
+    ${incoming.length>0?`<div class="nm-detail-section">
+      <div class="nm-detail-section-title"><i class="fa-solid fa-arrow-right" style="color:var(--green);margin-right:4px"></i> Receives data from (${incoming.length})</div>
+      ${incoming.map(id=>{const cn=MAP_NODES.find(x=>x.id===id);return cn?`<div class="nm-conn-item" onclick="mapNav('${id}')"><i class="fa-solid ${cn.icon}" style="color:${cn.color}"></i><span class="nm-ci-name">${cn.name}</span><span class="nm-ci-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>`:''}).join('')}
+    </div>`:''}
+    ${outgoing.length>0?`<div class="nm-detail-section">
+      <div class="nm-detail-section-title"><i class="fa-solid fa-arrow-left" style="color:var(--blue);margin-right:4px"></i> Sends data to (${outgoing.length})</div>
+      ${outgoing.map(id=>{const cn=MAP_NODES.find(x=>x.id===id);return cn?`<div class="nm-conn-item" onclick="mapNav('${id}')"><i class="fa-solid ${cn.icon}" style="color:${cn.color}"></i><span class="nm-ci-name">${cn.name}</span><span class="nm-ci-arrow"><i class="fa-solid fa-chevron-right"></i></span></div>`:''}).join('')}
+    </div>`:''}
+  `;
+}
+
+function mapNav(nodeId){
+  if(mapSelectedNode&&mapSelectedNode!==nodeId){
+    if(!mapHistory.includes(mapSelectedNode))mapHistory.push(mapSelectedNode);
+    if(mapHistory.length>6)mapHistory.shift();
+  }
+  mapSelectedNode=nodeId;
+  drawMap();
+}
+
+
+function renderAboutDiagram(){
+  const n=(icon,label,detail,cls='')=>`<div class="arch-node ${cls}"><i class="fa-solid ${icon}"></i><div><div class="node-label">${label}</div><div class="node-detail">${detail}</div></div></div>`;
+  const pipe=(label)=>`<div class="arch-pipe"><span class="arch-pipe-label">${label}</span></div>`;
+
+  return `
+  <div class="card full-width" style="padding:24px">
+    <div class="card-header" style="margin-bottom:4px"><div><div class="card-title">System Architecture — Asset Cloud v3.2</div><div class="card-subtitle">Full data-flow diagram: every sensor, controller, gateway, and integration point feeding into the Asset Cloud platform</div></div></div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:20px;line-height:1.6;max-width:900px">
+      Asset Cloud operates as a cyber-physical orchestration stack, normalising distributed sensor and equipment data through protocol gateways into a unified supervisory layer. The diagram below shows every system and node from which the platform ingests telemetry, from field-level devices through edge processing to the cloud analytics engine and operator interfaces.
+    </div>
+
+    <div class="arch">
+      <!-- LAYER 1: EXTERNAL DATA SOURCES -->
+      <div class="arch-layer layer-external">
+        <div class="arch-layer-label" style="color:#92400e"><i class="fa-solid fa-globe"></i> Layer 1 — External Data Sources</div>
+        <div class="arch-nodes">
+          ${n('fa-cloud-sun','Met Office Weather API','Temperature, humidity, wind, solar irradiance · 15-min poll')}
+          ${n('fa-bolt','National Grid ESO','Grid carbon intensity · real-time g CO₂/kWh')}
+          ${n('fa-chart-line','Energy Tariff Feed','Half-hourly pricing · Elec & gas supplier API')}
+          ${n('fa-calendar-days','Occupancy Forecast','ML model · predicted occupancy by zone & hour')}
+          ${n('fa-clock','NTP Time Server','GPS-synced time · all nodes synchronised ±50ms')}
+          ${n('fa-map-location-dot','Sunrise / Sunset API','Solar position · daylight harvesting trigger')}
+        </div>
+      </div>
+
+      ${pipe('HTTPS / REST API / MQTT')}
+
+      <!-- LAYER 2: FIELD DEVICES — HVAC -->
+      <div class="arch-layer layer-field">
+        <div class="arch-layer-label" style="color:#166534"><i class="fa-solid fa-microchip"></i> Layer 2 — Field Devices & Sensors (Physical Building)</div>
+
+        <div class="arch-sub"><i class="fa-solid fa-temperature-half" style="margin-right:4px"></i> HVAC Plant & Distribution</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-fire','Boiler 1 — Riello RDB','340 kW · modulating · flow/return temps · flame status · BACnet')}
+          ${n('fa-fire','Boiler 2 — Riello RDB','340 kW · cascade control · standby/lead rotation')}
+          ${n('fa-snowflake','Chiller 1 — Carrier 30XA','280 kW · scroll compressor · COP monitoring · fault codes')}
+          ${n('fa-snowflake','Chiller 2 — Carrier 30XA','280 kW · N+1 redundancy · condenser pressure')}
+          ${n('fa-water','Cooling Tower — BAC','2-cell · VFD fans · conductivity sensor · blowdown valve')}
+          ${n('fa-arrows-spin','Primary Pumps (×2)','Variable speed · differential pressure · kW feedback')}
+          ${n('fa-arrows-spin','Secondary Pumps (×2)','Zone distribution · ΔP control · 0-10V speed ref')}
+          ${n('fa-wind','AHU-1 — Ground & 1st','Supply/extract · enthalpy wheel · filter ΔP · CO₂ DCV')}
+          ${n('fa-wind','AHU-2 — 2nd & 3rd','Mixed-mode · economiser · humidity control')}
+          ${n('fa-wind','AHU-3 — 4th & 5th','VAV primary · supply air temp reset')}
+          ${n('fa-wind','AHU-4 — 6th & Server','Dedicated cooling · N+1 fan array · HEPA filtration')}
+        </div>
+
+        <div class="arch-sub"><i class="fa-solid fa-cube" style="margin-right:4px"></i> Zone Terminal Units (×16 zones)</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-bars-staggered','VAV Box — per zone (×16)','Actuated damper · reheat coil · airflow sensor · BACnet MS/TP')}
+          ${n('fa-fan','Fan Coil Unit — per zone (×16)','3-speed · chilled/hot water valves · 0-10V control')}
+          ${n('fa-gauge','Zone Thermostat (×16)','Temp + humidity + CO₂ · setpoint adjustment · BACnet')}
+          ${n('fa-arrow-right-arrow-left','Motorised Valves (×32)','HVAC isolation · 2-port & 3-port · spring-return actuators')}
+        </div>
+
+        <div class="arch-sub"><i class="fa-solid fa-temperature-half" style="margin-right:4px"></i> Environmental Sensors (per zone)</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-thermometer-half','Temperature Sensors (×48)','Duct supply, return & zone · ±0.3°C accuracy · Pt1000')}
+          ${n('fa-droplet','Humidity Sensors (×16)','Zone-level · capacitive · 0-10V output')}
+          ${n('fa-smog','CO₂ Sensors (×16)','NDIR · 0-5000 ppm · demand-controlled ventilation input')}
+          ${n('fa-wind','Air Quality / PM2.5 (×8)','Particulate matter · VOCs · lobby & open-plan areas')}
+          ${n('fa-gauge-high','Duct Pressure (×8)','Static pressure · VAV reset · pitot tube')}
+          ${n('fa-temperature-arrow-down','Pipe Temp Sensors (×24)','Flow/return on each riser · immersion & strap-on')}
+        </div>
+
+        <div class="arch-sub"><i class="fa-solid fa-lightbulb" style="margin-right:4px"></i> Lighting Systems</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-lightbulb','DALI-2 Controllers (×8)','1 per floor · 64 ballasts per bus · scene control')}
+          ${n('fa-sun','Lux Sensors (×32)','Ceiling-mounted · daylight harvesting feedback · 0-10V')}
+          ${n('fa-eye','PIR Presence Detectors (×48)','Zone presence · 15-min timeout · OR logic per zone')}
+          ${n('fa-circle-half-stroke','Dimming Actuators (×64)','0-100% per luminaire group · smooth fade')}
+          ${n('fa-plug-circle-bolt','Emergency Lighting (×24)','Self-test · duration monitoring · fault reporting')}
+          ${n('fa-sliders','Blinds / Shading (×16)','Motorised roller blinds · solar gain control · wind sensor interlock')}
+        </div>
+
+        <div class="arch-sub"><i class="fa-solid fa-plug" style="margin-right:4px"></i> Metering & Power</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-bolt','Main Incomer — Schneider PM5350','CT ratio 2000:5 · V/I/kW/kWh/PF/THD · Modbus TCP')}
+          ${n('fa-bolt','Sub-Meters — per floor (×8)','Schneider PM3250 · kWh per floor · Modbus RTU')}
+          ${n('fa-bolt','HVAC Sub-Meter','Dedicated · boiler + chiller + pumps + AHUs')}
+          ${n('fa-bolt','Lighting Sub-Meter','Total lighting load · per-floor disaggregation')}
+          ${n('fa-bolt','Tenant Sub-Meters (×12)','Individual tenant metering · billing-grade · MID approved')}
+          ${n('fa-fire-flame-simple','Gas Meter — Itron Sentinel','Pulse output · 0.01 m³ resolution · BMS interface')}
+          ${n('fa-droplet','Water Meter — Kamstrup flowIQ','M-Bus · 1L resolution · leak detection threshold')}
+          ${n('fa-droplet','Hot Water Calorimeter','MID heat meter · flow + ΔT · kWh thermal')}
+          ${n('fa-solar-panel','Solar PV Inverter','12 kWp rooftop · generation monitoring · export meter')}
+          ${n('fa-car-battery','UPS Monitor','Eaton 9PX · battery SOC · load % · runtime remaining')}
+        </div>
+
+        <div class="arch-sub"><i class="fa-solid fa-door-open" style="margin-right:4px"></i> Access & Occupancy</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-id-card','Turnstile Gates (×4)','Kone TurnStyle Pro · RFID + QR · entry/exit count · API')}
+          ${n('fa-door-open','Floor Access Readers (×16)','HID iCLASS SE · per-zone entry · Wiegand to IP')}
+          ${n('fa-users-rectangle','Visitor Management','Envoy integration · pre-registration · badge printing')}
+          ${n('fa-video','Occupancy Cameras (×8)','Axis P1455-LE · people counting · GDPR-compliant edge AI')}
+          ${n('fa-wifi','Desk Sensors (×120)','EnOcean · battery-free · occupied/vacant · Zigbee mesh')}
+          ${n('fa-elevator','Lift Controller (×2)','Otis Compass · destination dispatch · usage telemetry')}
+        </div>
+
+        <div class="arch-sub"><i class="fa-solid fa-shield-halved" style="margin-right:4px"></i> Fire & Life Safety</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-bell','Fire Alarm Panel','Advanced MxPro 5 · addressable · 4 loops · BACnet gateway')}
+          ${n('fa-smoking','Smoke Detectors (×64)','Optical + heat · addressable · zone mapped')}
+          ${n('fa-faucet-drip','Sprinkler Flow Switch','Wet riser · flow + pressure · tamper monitoring')}
+          ${n('fa-fan','Smoke Dampers (×16)','Fail-safe spring return · fire zone interlocked')}
+          ${n('fa-door-open','Fire Doors (×12)','Magnetic hold-open · release on alarm · status feedback')}
+        </div>
+
+        <div class="arch-sub"><i class="fa-solid fa-droplet" style="margin-right:4px"></i> Water Systems</div>
+        <div class="arch-nodes">
+          ${n('fa-faucet','Domestic Hot Water','Calorifier · immersion temp · legionella pasteurisation cycle')}
+          ${n('fa-temperature-high','DHW Sentinel Valves (×4)','TMV3 · outlet temp monitoring · monthly flush log')}
+          ${n('fa-microscope','Legionella Sensors (×6)','Inline conductivity · flow temp at sentinels · monthly sample points')}
+          ${n('fa-droplet','Rainwater Harvesting','Tank level · pump status · overflow · supply to WCs')}
+          ${n('fa-droplet','Leak Detection (×12)','Cable sensors · risers, plant room, ceiling voids')}
+        </div>
+      </div>
+
+      ${pipe('BACnet IP / BACnet MS/TP / Modbus TCP / Modbus RTU / M-Bus / DALI-2 / KNX / Zigbee / EnOcean')}
+
+      <!-- LAYER 3: EDGE & GATEWAYS -->
+      <div class="arch-layer layer-edge">
+        <div class="arch-layer-label" style="color:#7e22ce"><i class="fa-solid fa-server"></i> Layer 3 — Protocol Gateways & Edge Computing</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-network-wired','BACnet/IP Gateway','Loytec L-Gate · 32 BACnet objects · IP backbone','highlight')}
+          ${n('fa-network-wired','Modbus TCP Gateway','Moxa MGate · RS485 to TCP · polling 18 devices')}
+          ${n('fa-network-wired','M-Bus Converter','Relay PadPuls · water + heat meters · serial to IP')}
+          ${n('fa-network-wired','DALI-2 Gateway','Helvar 910 · 8 DALI lines · 512 luminaires')}
+          ${n('fa-network-wired','KNX/IP Router','ABB IPR/S · blinds & shading · tunnel connection')}
+          ${n('fa-tower-broadcast','Zigbee Coordinator','EnOcean gateway · desk sensors · 868 MHz mesh')}
+          ${n('fa-network-wired','OPC-UA Server','Unified namespace · 420 data points normalised')}
+        </div>
+        <div class="arch-sub">Edge Processing</div>
+        <div class="arch-nodes">
+          ${n('fa-microchip','Edge Controller — Dell 3000','Intel i5 · 16GB · local historian · 72h buffer · failover','highlight')}
+          ${n('fa-database','Local Time-Series DB','InfluxDB · 7-day rolling · 1-sec resolution for HVAC')}
+          ${n('fa-shield-halved','Firewall / VPN','Palo Alto PA-220 · IPSec tunnel · VLAN segmentation')}
+          ${n('fa-ethernet','Managed Switch','Cisco SG350 · 48-port PoE+ · VLAN 10/20/30/40')}
+          ${n('fa-clock-rotate-left','Store & Forward','Offline resilience · queued MQTT publish on reconnect')}
+        </div>
+      </div>
+
+      ${pipe('MQTT / AMQP / HTTPS (TLS 1.3) — ENCRYPTED TUNNEL TO CLOUD')}
+
+      <!-- LAYER 4: CLOUD PLATFORM -->
+      <div class="arch-layer layer-platform">
+        <div class="arch-layer-label" style="color:var(--blue)"><i class="fa-solid fa-cloud"></i> Layer 4 — Asset Cloud Platform (Supervisory & Analytics Engine)</div>
+        <div class="arch-sub">Data Ingestion & Processing</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-right-to-bracket','MQTT Broker','Eclipse Mosquitto · topic-per-point · QoS 1 guaranteed','highlight')}
+          ${n('fa-code-branch','Stream Processor','Real-time ETL · normalisation · unit conversion · null handling','highlight')}
+          ${n('fa-database','Time-Series Store','InfluxDB Cloud · 2-year retention · downsampled to 5m/1h/1d','highlight')}
+          ${n('fa-table','Relational DB','PostgreSQL · asset registry · zone config · lease data · tenants','highlight')}
+          ${n('fa-folder-tree','Digital Twin Model','Virtual building · zone topology · equipment hierarchy','highlight')}
+        </div>
+        <div class="arch-sub">Analytics & Control Engine</div>
+        <div class="arch-nodes" style="margin-bottom:10px">
+          ${n('fa-brain','Fractional Zone Engine','Occupancy → HVAC/lighting/power activation logic','highlight')}
+          ${n('fa-chart-line','Energy Optimiser','Demand prediction · load shifting · tariff arbitrage','highlight')}
+          ${n('fa-temperature-half','Comfort Manager','PMV/PPD model · adaptive setpoints · complaint correlation','highlight')}
+          ${n('fa-bell','Fault Detection & Diagnostics','Rule-based + ML anomaly detection · auto-generated alerts','highlight')}
+          ${n('fa-gears','Continuous Commissioning','Baseline drift detection · schedule adherence · equipment cycling','highlight')}
+          ${n('fa-leaf','Carbon & ESG Engine','Scope 1+2 calc · EPC projection · NABERS · GRESB scoring','highlight')}
+          ${n('fa-scale-balanced','Cost Allocation Engine','Tenant sub-metering · service charge disaggregation','highlight')}
+        </div>
+        <div class="arch-sub">API & Integration Layer</div>
+        <div class="arch-nodes">
+          ${n('fa-plug','REST API','OAuth 2.0 · rate-limited · webhook events · JSON','highlight')}
+          ${n('fa-arrow-right-arrow-left','Demand Response','OpenADR 2.0b · grid signal listener · automated shed','highlight')}
+          ${n('fa-file-export','Data Export','CSV / Excel / PDF · scheduled or on-demand','highlight')}
+          ${n('fa-bell','Notification Bus','Email · SMS · Teams/Slack webhook · push alerts','highlight')}
+        </div>
+      </div>
+
+      ${pipe('HTTPS / WebSocket / SSE — REAL-TIME UI STREAMING')}
+
+      <!-- LAYER 5: OPERATOR INTERFACES -->
+      <div class="arch-layer layer-output">
+        <div class="arch-layer-label" style="color:#92400e"><i class="fa-solid fa-display"></i> Layer 5 — Operator & Stakeholder Interfaces</div>
+        <div class="arch-nodes">
+          ${n('fa-display','Web Dashboard','This interface · real-time · all pages · Chrome/Edge/Safari')}
+          ${n('fa-mobile-screen','Mobile App','iOS & Android · push alerts · zone override · approval flows')}
+          ${n('fa-chart-bar','Tenant Portal','Per-tenant energy view · comfort feedback · access logs')}
+          ${n('fa-file-pdf','Automated Reports','Weekly energy · monthly ESG · quarterly board pack')}
+          ${n('fa-headset','Managed Support','24/7 NOC · remote diagnostics · firmware OTA · SLA 4h')}
+          ${n('fa-building-columns','Property Manager View','Portfolio roll-up · multi-site benchmarking · NOI tracking')}
+          ${n('fa-landmark','Investor / GRESB','Annual ESG data pack · certification evidence · audit trail')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full-width" style="margin-top:20px">
+    <div class="card-header"><div class="card-title">Data Point Summary</div></div>
+    <div class="grid-4" style="margin-bottom:0">
+      <div style="text-align:center;padding:12px"><div style="font-family:var(--mono);font-size:24px;font-weight:700;color:var(--text-heading)">847</div><div style="font-size:11px;color:var(--text-secondary)">Total Data Points</div></div>
+      <div style="text-align:center;padding:12px"><div style="font-family:var(--mono);font-size:24px;font-weight:700;color:var(--blue)">7</div><div style="font-size:11px;color:var(--text-secondary)">Protocol Types</div></div>
+      <div style="text-align:center;padding:12px"><div style="font-family:var(--mono);font-size:24px;font-weight:700;color:var(--green)">420</div><div style="font-size:11px;color:var(--text-secondary)">OPC-UA Normalised Points</div></div>
+      <div style="text-align:center;padding:12px"><div style="font-family:var(--mono);font-size:24px;font-weight:700;color:var(--orange)">1s — 15m</div><div style="font-size:11px;color:var(--text-secondary)">Sample Rate Range</div></div>
+    </div>
+  </div>
+
+  <div class="card full-width" style="margin-top:20px">
+    <div class="card-header"><div class="card-title">Protocol & Communication Matrix</div></div>
+    <table class="data-table">
+      <tr><th>Protocol</th><th>Layer</th><th>Devices</th><th>Points</th><th>Poll Rate</th><th>Transport</th></tr>
+      ${[
+        ['BACnet IP','Field → Gateway','AHUs, Boilers, Chillers, VAVs, FCUs','148','5s','Ethernet — VLAN 20'],
+        ['BACnet MS/TP','Field → Gateway','Zone thermostats, damper actuators','64','10s','RS-485 trunk'],
+        ['Modbus TCP','Field → Gateway','Power meters, sub-meters, UPS','52','2s','Ethernet — VLAN 20'],
+        ['Modbus RTU','Field → Gateway','Gas meter, legacy sensors','8','30s','RS-485 via Moxa'],
+        ['DALI-2','Field → Gateway','Luminaires, emergency lights, lux sensors','512','On-change','DALI bus (×8)'],
+        ['M-Bus','Field → Gateway','Water meters, heat meters','6','60s','Wired serial'],
+        ['KNX/TP','Field → Gateway','Blinds, shading actuators','16','On-change','KNX twisted pair'],
+        ['Zigbee 3.0','Field → Gateway','Desk occupancy sensors','120','On-change','868 MHz mesh'],
+        ['EnOcean','Field → Gateway','Energy-harvesting switches','12','On-change','868 MHz'],
+        ['MQTT 3.1.1','Edge → Cloud','All normalised points','420','1–15s','TLS 1.3 tunnel'],
+        ['HTTPS REST','External → Cloud','Weather, grid carbon, tariff','6 feeds','15m','Public internet'],
+        ['OPC-UA','Edge internal','Unified namespace','420','1s','Local network'],
+      ].map(([p,l,d,pts,rate,t])=>`<tr><td style="font-weight:600;color:var(--text-heading)">${p}</td><td>${l}</td><td>${d}</td><td class="mono">${pts}</td><td class="mono">${rate}</td><td>${t}</td></tr>`).join('')}
+    </table>
+  </div>`;
+}
+
+// ===== SIMULATION =====
+function startSim(){
+  setInterval(()=>{
+    S.zones.forEach(z=>{
+      if(z.status==='occupied'){z.occupants=Math.max(1,Math.min(z.maxCapacity,z.occupants+Math.floor(Math.random()*3-1)));z.hvac.currentTemp=Math.round((z.hvac.setpoint+(Math.random()*1.6-0.8))*10)/10;z.hvac.power=Math.max(10,Math.min(95,z.hvac.power+Math.floor(Math.random()*11-5)));z.power.currentKw=Math.max(0.5,+(z.power.currentKw+(Math.random()*0.6-0.3)).toFixed(1));z.lighting.level=Math.max(20,Math.min(100,z.lighting.level+Math.floor(Math.random()*7-3)))}
+      if(Math.random()<0.015){if(z.status==='occupied'){z.status='unoccupied';z.occupants=0;z.hvac.mode='Off';z.hvac.power=0;z.lighting.level=0;z.lighting.state='off'}else{z.status='occupied';z.occupants=Math.floor(Math.random()*z.maxCapacity*0.5)+1;z.hvac.mode=Math.random()>0.3?'Heating':'Cooling';z.hvac.power=30+Math.floor(Math.random()*40);z.lighting.level=40+Math.floor(Math.random()*50);z.lighting.state=Math.random()>0.5?'full':'dimmed';z.hvac.state='fractional'}}
+    });
+    S.energy.electricity.todayKwh=Math.min(S.energy.electricity.baselineKwh-50,S.energy.electricity.todayKwh+Math.round(Math.random()*2));
+    computeDerived();
+    const page=(window.location.hash||'#dashboard').slice(1);
+    if(page==='dashboard')renderDashboard(document.getElementById('main-content'));
+  },5000);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{renderNav();document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()})});
+</script>
+</body>
+</html>
